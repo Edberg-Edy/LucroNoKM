@@ -40,6 +40,10 @@ before(async () => {
   navegador = await chromium.launch(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH, args: ['--no-proxy-server'] } : {});
   contexto = await navegador.newContext({ serviceWorkers: 'block', viewport: { width: 1280, height: 900 } });
   pagina = await contexto.newPage();
+  await pagina.addInitScript(() => {
+    window.__dadosFalsos = window.__dadosFalsos || new Map();
+    window.__dadosFalsos.set('convidados/e2e@teste.com', { plano: 'teste' }); // o usuário do teste está na lista de convidados
+  });
   pagina.on('pageerror', (e) => erros.push(e.message));
   if (process.env.E2E_DEBUG) pagina.on('requestfailed', (r) => console.log('FALHOU', r.url(), r.failure().errorText));
   await pagina.route('https://www.gstatic.com/firebasejs/**', (rota) => {

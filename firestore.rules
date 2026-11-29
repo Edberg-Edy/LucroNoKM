@@ -3,14 +3,26 @@ rules_version = '2';
 // Regras do LucroNoKM.
 // 1) Cada usuário só lê e grava o que está dentro da própria conta (users/{uid}/...).
 // 2) Só as coleções que o app usa são liberadas: config, dias, meses, abastecimentos e manutencoes. Qualquer outra é negada.
+//    Na fase de teste, além de ser o dono, o e-mail precisa estar na lista de convidados (coleção convidados).
 // 3) Os campos principais precisam ter o tipo e o tamanho certos, para um dado quebrado (ou um script malicioso
 //    com a sessão do usuário) não encher a conta nem estragar o histórico. Campos opcionais podem faltar.
 // Estas regras são testadas no GitHub Actions (regras/verificar-regras.mjs) com documentos reais gerados pelo app.
 service cloud.firestore {
   match /databases/{database}/documents {
 
+    // Lista de convidados: só entra quem tem um documento em convidados/{e-mail em minúsculas}
+    // com plano 'teste', 'assinante' ou 'cortesia' (e validoAte no futuro, se existir).
+    function convite() {
+      return get(/databases/$(database)/documents/convidados/$(request.auth.token.email.lower())).data;
+    }
+    function convidado() {
+      return request.auth.token.email_verified == true
+        && exists(/databases/$(database)/documents/convidados/$(request.auth.token.email.lower()))
+        && convite().plano in ['teste', 'assinante', 'cortesia']
+        && (!('validoAte' in convite()) || convite().validoAte > request.time);
+    }
     function dono(uid) {
-      return request.auth != null && request.auth.uid == uid;
+      return request.auth != null && request.auth.uid == uid && convidado();
     }
     function dataIso(v) {
       return v is string && v.size() == 10;
@@ -55,6 +67,12 @@ service cloud.firestore {
         && (opcional(d, 'observacao') || (d.observacao is string && d.observacao.size() <= 2000))
         && (opcional(d, 'checklist') || d.checklist is map)
         && (opcional(d, 'totais') || d.totais is map);
+    }
+
+    // Cada pessoa só consegue ler o próprio convite (para o app saber se ela foi liberada). Só o console grava.
+    match /convidados/{email} {
+      allow get: if request.auth != null && request.auth.token.email.lower() == email;
+      allow list, write: if false;
     }
 
     match /users/{uid}/config/{id} {

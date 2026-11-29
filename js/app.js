@@ -7,6 +7,8 @@ import { telaHoje } from './modules/hoje.js';
 import { telaHistorico } from './modules/historico.js';
 import { telaAjustes } from './modules/ajustes.js';
 import { instalarCapturaDeErros } from './modules/erros.js';
+import { verificarConvite } from './services/acesso.js';
+import { telaSemAcesso } from './modules/semAcesso.js';
 
 // Abas do app. O conteúdo real de cada uma será criado nas próximas etapas.
 const abas = [
@@ -21,6 +23,7 @@ const tela = document.getElementById('tela');
 const menu = document.getElementById('abas');
 
 let usuario = null; // null = ninguém logado
+let acesso = 'ok'; // 'verificando' enquanto confere a lista de convidados; 'negado' se o e-mail não foi liberado
 let carregando = true; // true até o Firebase responder se já existe alguém logado
 
 // A aba atual fica na URL (#hoje, #historico, #ajustes), então recarregar a página não perde o lugar.
@@ -42,6 +45,26 @@ function desenhar() {
     menu.hidden = true;
     menu.innerHTML = '';
     telaLogin(tela);
+    return;
+  }
+
+  // 2b) Logado, mas esperando (ou sem) liberação da lista de convidados
+  if (acesso === 'verificando') {
+    menu.hidden = true;
+    tela.innerHTML = '<p class="suave">Carregando…</p>';
+    return;
+  }
+  if (acesso === 'negado') {
+    menu.hidden = true;
+    menu.innerHTML = '';
+    telaSemAcesso(tela, usuario, {
+      aoSair: () => sair(),
+      aoVerificar: async () => {
+        acesso = (await verificarConvite(usuario.email)) === 'negado' ? 'negado' : 'ok';
+        if (acesso === 'ok') desenhar();
+        return acesso === 'ok';
+      },
+    });
     return;
   }
 
@@ -105,6 +128,14 @@ window.addEventListener('hashchange', () => {
 // O Firebase avisa quando o app abre (já logado ou não) e a cada entrada ou saída.
 observarLogin((u) => {
   usuario = u;
+  acesso = u ? 'verificando' : 'ok';
+  if (u) {
+    verificarConvite(u.email).then((resultado) => {
+      if (usuario !== u) return; // saiu ou trocou de conta enquanto conferia
+      acesso = resultado === 'negado' ? 'negado' : 'ok';
+      desenhar();
+    });
+  }
   // Alterações feitas sem sinal e ainda não enviadas (de antes de abrir o app) também entram no indicador.
   if (u) acompanhar(aguardarEnvio()).catch(() => {});
   carregando = false;
