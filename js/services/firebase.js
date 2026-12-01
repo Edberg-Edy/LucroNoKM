@@ -7,6 +7,10 @@ import {
   signInWithPopup,
   signOut,
   onAuthStateChanged,
+  createUserWithEmailAndPassword,
+  signInWithEmailAndPassword,
+  sendPasswordResetEmail,
+  sendEmailVerification,
 } from 'https://www.gstatic.com/firebasejs/12.19.0/firebase-auth.js';
 import {
   initializeFirestore,
@@ -27,6 +31,23 @@ export const db = initializeFirestore(app, {
 
 export const entrarComGoogle = () => signInWithPopup(auth, new GoogleAuthProvider());
 export const sair = () => signOut(auth);
+
+// Entrar com e-mail e senha (qualquer provedor de e-mail, não só Gmail).
+export const entrarComEmail = (email, senha) => signInWithEmailAndPassword(auth, email.trim(), senha);
+export async function criarContaComEmail(email, senha) {
+  const r = await createUserWithEmailAndPassword(auth, email.trim(), senha);
+  await sendEmailVerification(r.user).catch(() => {}); // se o envio falhar, a pessoa pode pedir de novo na tela de confirmação
+  return r;
+}
+export const recuperarSenha = (email) => sendPasswordResetEmail(auth, email.trim());
+export const reenviarVerificacao = () => sendEmailVerification(auth.currentUser);
+
+// Depois de confirmar o e-mail: atualiza o usuário e o token (as regras leem email_verified do token).
+export async function atualizarVerificacao() {
+  await auth.currentUser.reload();
+  await auth.currentUser.getIdToken(true);
+  return auth.currentUser.emailVerified;
+}
 
 // Chama a função recebida agora e a cada vez que alguém entra ou sai.
 export const observarLogin = (aoMudar) => onAuthStateChanged(auth, aoMudar);

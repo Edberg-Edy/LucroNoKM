@@ -1,5 +1,6 @@
 // LucroNoKM: ponto de entrada. Login com Google, navegação entre as 3 abas e as telas Hoje, Histórico e Ajustes.
-import { observarLogin, sair, aguardarEnvio } from './services/firebase.js';
+import { observarLogin, sair, aguardarEnvio, reenviarVerificacao, atualizarVerificacao } from './services/firebase.js';
+import { telaConfirmarEmail } from './modules/confirmarEmail.js';
 import { acompanhar } from './modules/gravacao.js';
 import { iniciarSincronia } from './modules/sincronia.js';
 import { telaLogin } from './modules/login.js';
@@ -23,6 +24,7 @@ const tela = document.getElementById('tela');
 const menu = document.getElementById('abas');
 
 let usuario = null; // null = ninguém logado
+let emailPendente = false; // conta com e-mail e senha que ainda não confirmou o e-mail
 let acesso = 'ok'; // 'verificando' enquanto confere a lista de convidados; 'negado' se o e-mail não foi liberado
 let carregando = true; // true até o Firebase responder se já existe alguém logado
 
@@ -45,6 +47,35 @@ function desenhar() {
     menu.hidden = true;
     menu.innerHTML = '';
     telaLogin(tela);
+    return;
+  }
+
+  // 2a) Conta com e-mail e senha ainda sem confirmação: as regras do servidor exigem e-mail confirmado
+  if (emailPendente) {
+    menu.hidden = true;
+    menu.innerHTML = '';
+    telaConfirmarEmail(tela, usuario, {
+      aoSair: () => sair(),
+      aoReenviar: async () => {
+        try {
+          await reenviarVerificacao();
+          return 'E-mail enviado de novo. Olhe também o spam.';
+        } catch (e) {
+          return e.code === 'auth/too-many-requests' ? 'Muitos envios seguidos. Espere alguns minutos.' : 'Não foi possível enviar agora. Tente de novo.';
+        }
+      },
+      aoVerificar: async () => {
+        try {
+          if (!(await atualizarVerificacao())) return false;
+        } catch (e) {
+          return false;
+        }
+        emailPendente = false;
+        conferirConvite(usuario);
+        desenhar();
+        return true;
+      },
+    });
     return;
   }
 
@@ -125,17 +156,22 @@ window.addEventListener('hashchange', () => {
   tela.focus({ preventScroll: true });
 });
 
+// Confere se o e-mail está na lista de convidados e redesenha com o resultado.
+function conferirConvite(u) {
+  acesso = 'verificando';
+  verificarConvite(u.email).then((resultado) => {
+    if (usuario !== u) return; // saiu ou trocou de conta enquanto conferia
+    acesso = resultado === 'negado' ? 'negado' : 'ok';
+    desenhar();
+  });
+}
+
 // O Firebase avisa quando o app abre (já logado ou não) e a cada entrada ou saída.
 observarLogin((u) => {
   usuario = u;
+  emailPendente = Boolean(u) && u.emailVerified === false; // só e-mail e senha chega aqui sem confirmação (o Google já vem confirmado)
   acesso = u ? 'verificando' : 'ok';
-  if (u) {
-    verificarConvite(u.email).then((resultado) => {
-      if (usuario !== u) return; // saiu ou trocou de conta enquanto conferia
-      acesso = resultado === 'negado' ? 'negado' : 'ok';
-      desenhar();
-    });
-  }
+  if (u && !emailPendente) conferirConvite(u);
   // Alterações feitas sem sinal e ainda não enviadas (de antes de abrir o app) também entram no indicador.
   if (u) acompanhar(aguardarEnvio()).catch(() => {});
   carregando = false;

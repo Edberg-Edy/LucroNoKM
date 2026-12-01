@@ -8,6 +8,10 @@ export const modulos = {
     export class GoogleAuthProvider {}
     export const signInWithPopup = async () => ({});
     export const signOut = async () => {};
+    export const createUserWithEmailAndPassword = async () => ({ user: {} });
+    export const signInWithEmailAndPassword = async () => ({ user: {} });
+    export const sendPasswordResetEmail = async () => {};
+    export const sendEmailVerification = async () => {};
     export const onAuthStateChanged = (auth, aoMudar) => {
       setTimeout(() => aoMudar({ uid: 'u-e2e', email: 'e2e@teste.com', displayName: 'Teste E2E' }), 0);
       return () => {};

@@ -883,3 +883,7 @@ input[type="date"] { min-width: 0; }
 .assistente .bloco-linha { padding: 10px 0; border-top: 1px solid rgba(255, 255, 255, 0.08); }
 .assistente .botao, .assistente .ghost { width: 100%; margin-top: 8px; }
 .assistente .cartao.interno { margin: 8px 0; }
+
+/* Login com e-mail e senha */
+.login .ou { text-align: center; margin: 14px 0 6px; }
+.login form .ghost { width: 100%; margin-top: 4px; }
