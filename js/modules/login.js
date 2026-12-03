@@ -12,6 +12,7 @@ export function telaLogin(tela) {
       <p class="suave ou">ou use seu e-mail</p>
       <form id="formEmail" novalidate>
         <label>E-mail<input type="email" id="loginEmail" autocomplete="email" inputmode="email"></label>
+        <label id="rotuloEmail2" hidden>Repita o e-mail<input type="email" id="loginEmail2" autocomplete="off" inputmode="email"></label>
         <label>Senha<input type="password" id="loginSenha" autocomplete="current-password"></label>
         <button type="submit" class="botao secundario" id="entrarEmail">Entrar</button>
         <button type="button" class="ghost" id="criarConta">Criar conta com e-mail</button>
@@ -32,6 +33,7 @@ export function telaLogin(tela) {
   const info = tela.querySelector('#infoLogin');
   const campoEmail = tela.querySelector('#loginEmail');
   const campoSenha = tela.querySelector('#loginSenha');
+  const campoEmail2 = tela.querySelector('#loginEmail2');
   let criando = false;
 
   async function tentar(acao) {
@@ -49,7 +51,7 @@ export function telaLogin(tela) {
 
   tela.querySelector('#formEmail').addEventListener('submit', (evento) => {
     evento.preventDefault();
-    const dados = { email: campoEmail.value, senha: campoSenha.value, criando };
+    const dados = { email: campoEmail.value, senha: campoSenha.value, criando, email2: criando ? campoEmail2.value : undefined };
     const problema = erroDoFormulario(dados);
     if (problema) {
       erro.textContent = problema;
@@ -62,6 +64,7 @@ export function telaLogin(tela) {
     criando = !criando;
     tela.querySelector('#entrarEmail').textContent = criando ? 'Criar conta' : 'Entrar';
     evento.target.textContent = criando ? 'Já tenho conta' : 'Criar conta com e-mail';
+    tela.querySelector('#rotuloEmail2').hidden = !criando;
     campoSenha.autocomplete = criando ? 'new-password' : 'current-password';
     erro.textContent = '';
     info.textContent = criando ? 'Use uma senha com pelo menos 6 caracteres. Vamos enviar um e-mail para confirmar.' : '';

@@ -6,20 +6,6 @@ const positivo = (t) => {
   return n !== null && n > 0 ? n : null;
 };
 
-// "Quanto gastei?": km rodados e litros abastecidos (preço do litro é opcional).
-export function gastei({ km, litros, preco }) {
-  const k = positivo(km);
-  const l = positivo(litros);
-  if (!k || !l) return null;
-  const p = positivo(preco);
-  const r = { kmPorLitro: k / l, litrosPor100km: (l / k) * 100 };
-  if (p) {
-    r.total = l * p;
-    r.porKm = (l * p) / k;
-  }
-  return r;
-}
-
 // "Quanto vou gastar?": km planejados, km/l e preço do litro; pedágio e pessoas são opcionais.
 export function vouGastar({ km, kmPorLitro, preco, pedagio, pessoas }) {
   const k = positivo(km);

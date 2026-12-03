@@ -2,7 +2,7 @@ rules_version = '2';
 
 // Regras do LucroNoKM.
 // 1) Cada usuário só lê e grava o que está dentro da própria conta (users/{uid}/...).
-// 2) Só as coleções que o app usa são liberadas: config, dias, meses, abastecimentos e manutencoes. Qualquer outra é negada.
+// 2) Só as coleções que o app usa são liberadas: config, dias, meses, abastecimentos, manutencoes e viagens. Qualquer outra é negada.
 //    Na fase de teste, além de ser o dono, o e-mail precisa estar na lista de convidados (coleção convidados).
 // 3) Os campos principais precisam ter o tipo e o tamanho certos, para um dado quebrado (ou um script malicioso
 //    com a sessão do usuário) não encher a conta nem estragar o histórico. Campos opcionais podem faltar.
@@ -61,6 +61,18 @@ service cloud.firestore {
         && (opcional(d, 'valor') || (d.valor is number && d.valor >= 0 && d.valor <= 100000));
     }
 
+    function viagemValida(d) {
+      return d.keys().size() <= 15
+        && dataIso(d.data)
+        && d.odometroInicial is number && d.odometroInicial >= 0 && d.odometroInicial < 10000000
+        && (opcional(d, 'odometroFinal') || (d.odometroFinal is number && d.odometroFinal >= 0 && d.odometroFinal < 10000000))
+        && (opcional(d, 'aberta') || d.aberta is bool)
+        && (opcional(d, 'cheioInicio') || d.cheioInicio is bool)
+        && (opcional(d, 'pessoas') || (d.pessoas is number && d.pessoas >= 1 && d.pessoas <= 100))
+        && (opcional(d, 'destino') || (d.destino is string && d.destino.size() <= 80))
+        && (opcional(d, 'lancamentos') || (d.lancamentos is list && d.lancamentos.size() <= 300));
+    }
+
     function mesValido(d) {
       return d.keys().size() <= 20
         && (opcional(d, 'fechado') || d.fechado is bool)
@@ -93,6 +105,11 @@ service cloud.firestore {
     match /users/{uid}/manutencoes/{id} {
       allow read, delete: if dono(uid);
       allow create, update: if dono(uid) && manutencaoValida(request.resource.data);
+    }
+
+    match /users/{uid}/viagens/{id} {
+      allow read, delete: if dono(uid);
+      allow create, update: if dono(uid) && viagemValida(request.resource.data);
     }
 
     match /users/{uid}/meses/{id} {

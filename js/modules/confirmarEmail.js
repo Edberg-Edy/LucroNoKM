@@ -6,6 +6,7 @@ export function telaConfirmarEmail(tela, usuario, { aoReenviar, aoVerificar, aoS
       <p class="suave">Enviamos uma mensagem com um link de confirmação para:</p>
       <p class="destaque" id="emailConfirmar"></p>
       <p class="suave">Abra o e-mail, toque no link e volte aqui. Se não achar, olhe também a caixa de spam.</p>
+      <p class="suave">E-mail errado? Toque em "Sair e usar outra conta" e crie a conta de novo com o e-mail certo. Nada se perde.</p>
       <button type="button" class="botao" id="jaConfirmei">Já confirmei</button>
       <button type="button" class="botao secundario" id="reenviar">Reenviar e-mail</button>
       <button type="button" class="ghost" id="sairConfirmar">Sair e usar outra conta</button>

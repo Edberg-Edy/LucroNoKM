@@ -64,6 +64,7 @@ Atualizado a cada etapa fechada. Contexto completo em [README.md](README.md) e [
 | 59 | Lista de convidados (fase de teste, até 20 pessoas): regras exigem convite em convidados/{e-mail}; tela "Acesso em fase de teste" | ✅ v0.59 |
 | 60 | Login com e-mail e senha (qualquer provedor): criar conta, confirmar e-mail, esqueci a senha | ✅ v0.60 |
 | 61 | Abertura rápida com sinal fraco (leituras com prazo de 4 s e uso do aparelho; convite lembrado no aparelho) e Calculadora de viagem (aba Viagem, também sem login). |
+| 62 | Viagem registrada (aba Viagem com login): começar, lançar abastecimento com odômetro, pedágio e outros gastos, encerrar com resumo e km/l real; "Quanto gastei?" removido; criar conta pede para repetir o e-mail. Regras: coleção `viagens` (publicar no console). |
 | 28 | Acessibilidade (axe no teste de navegador, zero problemas em todas as telas, foco ao trocar de aba), boas-vindas no primeiro acesso, política de privacidade e "Apagar todos os meus dados" | ✅ v0.28 |
 | 27 | Histórico carrega por ano (escala para anos de uso); regras do Firestore validam tipos e só liberam as 4 coleções do app, com teste no emulador (CI) | ✅ v0.27 |
 | 26 | Robustez: teste de navegador (Playwright com Firebase de mentira), lint, guarda da versão do cache, diagnóstico de erros em Ajustes e lembrete de backup a cada 30 dias | ✅ v0.26 |

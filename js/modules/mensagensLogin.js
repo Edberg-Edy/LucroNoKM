@@ -19,8 +19,9 @@ const MENSAGENS = {
 export const mensagemDeLogin = (codigo) => MENSAGENS[codigo] || `Não foi possível concluir (${codigo || 'erro desconhecido'}).`;
 
 // Confere o formulário antes de falar com o Firebase. Devolve uma frase de erro ou ''.
-export function erroDoFormulario({ email, senha, criando }) {
+export function erroDoFormulario({ email, senha, criando, email2 }) {
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(email).trim())) return MENSAGENS['auth/invalid-email'];
+  if (criando && email2 !== undefined && String(email2).trim().toLowerCase() !== String(email).trim().toLowerCase()) return 'Os dois e-mails não são iguais. Confira para não criar a conta com o e-mail errado.';
   if (!senha) return MENSAGENS['auth/missing-password'];
   if (criando && String(senha).length < 6) return MENSAGENS['auth/weak-password'];
   return '';

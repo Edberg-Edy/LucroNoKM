@@ -121,7 +121,7 @@ function desenhar() {
     document.getElementById('email').textContent = usuario.email; // textContent evita problemas com caracteres especiais
     document.getElementById('sair').addEventListener('click', () => sair());
   } else if (atual.id === 'viagem') {
-    telaViagem(tela);
+    telaViagem(tela, { usuario });
   } else if (atual.id === 'hoje') {
     tela.innerHTML = '<div id="conteudo"></div>';
     telaHoje(document.getElementById('conteudo'), usuario);
