@@ -71,6 +71,8 @@ export const modulos = {
       return { docs, metadata: { fromCache: false }, empty: docs.length === 0, size: docs.length, forEach: (f) => docs.forEach(f) };
     };
 
+    export const getDocsFromCache = getDocs;
+
     export const setDoc = async (ref, valor, opcoes) => {
       const novo = resolver(valor);
       dados.set(ref.caminho, opcoes && opcoes.merge ? { ...(dados.get(ref.caminho) || {}), ...novo } : novo);

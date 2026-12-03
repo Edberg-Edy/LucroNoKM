@@ -5,6 +5,7 @@ import {
   collection,
   doc,
   getDocs,
+  getDocsFromCache,
   setDoc,
   updateDoc,
   deleteDoc,
@@ -18,13 +19,16 @@ import {
 import { db } from './firebase.js';
 import { gravar } from '../modules/gravacao.js';
 import { naoVazioDoCache, exigirServidor } from './leitura.js';
+import { lerComPrazo } from '../modules/prazo.js';
 
 const colecao = (uid) => collection(db, 'users', uid, 'dias');
 const refDia = (uid, id) => doc(db, 'users', uid, 'dias', id);
 
 // Procura o dia que ainda está aberto (aberto: true). Devolve null se não houver nenhum.
 export async function buscarDiaAberto(uid) {
-  const resultado = await getDocs(query(colecao(uid), where('aberto', '==', true), limit(1)));
+  const consulta = query(colecao(uid), where('aberto', '==', true), limit(1));
+  // Sinal fraco: se o servidor demorar, usa o dia aberto que está guardado no aparelho
+  const resultado = await lerComPrazo(getDocs(consulta), () => getDocsFromCache(consulta), 4000, (r) => !r.empty);
   if (resultado.empty) return null;
   const achado = resultado.docs[0];
   return { id: achado.id, ...achado.data() };

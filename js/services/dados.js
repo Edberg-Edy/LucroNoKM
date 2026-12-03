@@ -3,6 +3,7 @@ import { doc, getDoc, getDocFromCache, setDoc } from 'https://www.gstatic.com/fi
 import { db } from './firebase.js';
 import { padroes } from '../config/padroes.js';
 import { gravar } from '../modules/gravacao.js';
+import { lerComPrazo } from '../modules/prazo.js';
 
 // Os ajustes de cada usuário ficam em: users/{uid}/config/main
 const refConfig = (uid) => doc(db, 'users', uid, 'config', 'main');
@@ -12,7 +13,8 @@ const refConfig = (uid) => doc(db, 'users', uid, 'config', 'main');
 export async function carregarConfig(uid) {
   let foto;
   try {
-    foto = await getDoc(refConfig(uid));
+    // Sinal fraco: depois de 4 s usa os ajustes guardados no aparelho em vez de ficar travado em "Carregando…"
+    foto = await lerComPrazo(getDoc(refConfig(uid)), () => getDocFromCache(refConfig(uid)), 4000, (f) => f.exists());
   } catch (e) {
     // Sem internet e sem cópia no aparelho, o erro sobe: não dá para saber os ajustes reais. Usar os padrões em silêncio
     // faria o app fechar dias com valores errados e, ao salvar, sobrescrever os ajustes de verdade quando a internet voltasse.

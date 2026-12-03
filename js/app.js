@@ -8,13 +8,15 @@ import { telaHoje } from './modules/hoje.js';
 import { telaHistorico } from './modules/historico.js';
 import { telaAjustes } from './modules/ajustes.js';
 import { instalarCapturaDeErros } from './modules/erros.js';
-import { verificarConvite } from './services/acesso.js';
+import { verificarConvite, conviteConhecido } from './services/acesso.js';
+import { telaViagem } from './modules/telaViagem.js';
 import { telaSemAcesso } from './modules/semAcesso.js';
 
 // Abas do app. O conteúdo real de cada uma será criado nas próximas etapas.
 const abas = [
   { id: 'hoje', nome: 'Hoje', icone: '🏍️', texto: 'Aqui você vai abrir e fechar o dia.' },
   { id: 'historico', nome: 'Histórico', icone: '📊', texto: 'Aqui ficarão os gráficos de lucro e de gastos.' },
+  { id: 'viagem', nome: 'Viagem', icone: '🧭', texto: '' },
   { id: 'ajustes', nome: 'Ajustes', icone: '⚙️', texto: 'Aqui ficarão a meta, o km por litro e os custos.' },
 ];
 
@@ -46,6 +48,10 @@ function desenhar() {
   if (!usuario) {
     menu.hidden = true;
     menu.innerHTML = '';
+    if (location.hash === '#viagem') {
+      telaViagem(tela, { aoVoltar: () => { location.hash = ''; } }); // calculadora aberta sem login
+      return;
+    }
     telaLogin(tela);
     return;
   }
@@ -114,6 +120,8 @@ function desenhar() {
     telaAjustes(document.getElementById('conteudo'), usuario);
     document.getElementById('email').textContent = usuario.email; // textContent evita problemas com caracteres especiais
     document.getElementById('sair').addEventListener('click', () => sair());
+  } else if (atual.id === 'viagem') {
+    telaViagem(tela);
   } else if (atual.id === 'hoje') {
     tela.innerHTML = '<div id="conteudo"></div>';
     telaHoje(document.getElementById('conteudo'), usuario);
@@ -157,11 +165,15 @@ window.addEventListener('hashchange', () => {
 });
 
 // Confere se o e-mail está na lista de convidados e redesenha com o resultado.
+// Se este aparelho já foi liberado antes, abre na hora e confere em segundo plano (o servidor continua mandando).
 function conferirConvite(u) {
-  acesso = 'verificando';
+  const rapido = conviteConhecido(u.email);
+  acesso = rapido ? 'ok' : 'verificando';
   verificarConvite(u.email).then((resultado) => {
     if (usuario !== u) return; // saiu ou trocou de conta enquanto conferia
-    acesso = resultado === 'negado' ? 'negado' : 'ok';
+    const novo = resultado === 'negado' ? 'negado' : 'ok';
+    if (novo === acesso && rapido) return; // nada mudou: não redesenha a tela por cima do que a pessoa está fazendo
+    acesso = novo;
     desenhar();
   });
 }

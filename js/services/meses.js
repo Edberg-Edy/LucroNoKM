@@ -12,6 +12,7 @@ import {
 import { db } from './firebase.js';
 import { gravar } from '../modules/gravacao.js';
 import { exigirServidor } from './leitura.js';
+import { lerComPrazo } from '../modules/prazo.js';
 
 // Todos os meses já gravados, em um objeto: { '2026-09': {...}, '2026-10': {...} }
 export async function listarMeses(uid, { completo = false } = {}) {
@@ -31,7 +32,7 @@ export async function mesEstaFechado(uid, ym) {
   const ref = doc(db, 'users', uid, 'meses', ym);
   let foto;
   try {
-    foto = await getDoc(ref);
+    foto = await lerComPrazo(getDoc(ref), () => getDocFromCache(ref), 3000, (f) => f.exists());
   } catch (e) {
     try {
       foto = await getDocFromCache(ref);

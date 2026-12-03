@@ -63,6 +63,7 @@ Atualizado a cada etapa fechada. Contexto completo em [README.md](README.md) e [
 | 58 | Ajustes: botão para ver o passo a passo inicial de novo | ✅ v0.58 |
 | 59 | Lista de convidados (fase de teste, até 20 pessoas): regras exigem convite em convidados/{e-mail}; tela "Acesso em fase de teste" | ✅ v0.59 |
 | 60 | Login com e-mail e senha (qualquer provedor): criar conta, confirmar e-mail, esqueci a senha | ✅ v0.60 |
+| 61 | Abertura rápida com sinal fraco (leituras com prazo de 4 s e uso do aparelho; convite lembrado no aparelho) e Calculadora de viagem (aba Viagem, também sem login). |
 | 28 | Acessibilidade (axe no teste de navegador, zero problemas em todas as telas, foco ao trocar de aba), boas-vindas no primeiro acesso, política de privacidade e "Apagar todos os meus dados" | ✅ v0.28 |
 | 27 | Histórico carrega por ano (escala para anos de uso); regras do Firestore validam tipos e só liberam as 4 coleções do app, com teste no emulador (CI) | ✅ v0.27 |
 | 26 | Robustez: teste de navegador (Playwright com Firebase de mentira), lint, guarda da versão do cache, diagnóstico de erros em Ajustes e lembrete de backup a cada 30 dias | ✅ v0.26 |
