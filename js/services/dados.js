@@ -2,6 +2,7 @@
 import { doc, getDoc, getDocFromCache, setDoc } from 'https://www.gstatic.com/firebasejs/12.19.0/firebase-firestore.js';
 import { db } from './firebase.js';
 import { padroes } from '../config/padroes.js';
+import { modeloDoPerfil } from '../config/perfis.js';
 import { gravar } from '../modules/gravacao.js';
 import { lerComPrazo } from '../modules/prazo.js';
 
@@ -22,7 +23,7 @@ export async function carregarConfig(uid) {
   }
   if (foto.exists()) return { ...padroes(), ...foto.data() };
 
-  const nova = padroes();
+  const nova = { ...padroes(), ...modeloDoPerfil('moto') }; // conta nova: nomes prontos, valores zerados para a pessoa preencher
   await gravar(setDoc(refConfig(uid), nova));
   return nova;
 }

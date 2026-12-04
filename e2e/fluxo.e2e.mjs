@@ -82,7 +82,16 @@ test('abrir o dia, lançar despesa, abastecer e fechar mostra os três cartões'
   await pagina.click('[data-acao="proximo"]'); // começar
   for (let passo = 1; passo <= 6; passo++) {
     await pagina.waitForSelector(`text=Passo ${passo} de 7`);
-    if (passo === 1) await semViolacoes('Assistente (passo 1)');
+    if (passo === 1) {
+      await semViolacoes('Assistente (passo 1)');
+      await pagina.fill('[data-k="kmPorLitro"]', '35'); // conta nova começa zerada: a pessoa preenche
+      await pagina.fill('[data-k="precoLitro"]', '6,2');
+    }
+    if (passo === 2) await pagina.fill('[data-k="meta"]', '200');
+    if (passo === 4) {
+      await pagina.fill('[data-k="manutencao.0.preco"]', '50');
+      await pagina.fill('[data-k="manutencao.0.duracaoKm"]', '1000');
+    }
     await pagina.click('[data-acao="proximo"]');
   }
   await pagina.waitForSelector('text=Tudo pronto!');
@@ -315,6 +324,11 @@ test('toque na barra da semana abre o dia com Editar; abastecimento sem dia aber
 });
 
 test('aba Manutenção: lança uma troca, mostra a próxima e avisa quando está perto', async () => {
+  // a conta foi apagada no teste anterior e recomeçou zerada: preenche o óleo (1000 km) como a pessoa faria
+  await pagina.evaluate(() => {
+    const config = window.__dadosFalsos.get('users/u-e2e/config/main');
+    Object.assign(config.manutencao[0], { preco: 50, duracaoKm: 1000 });
+  });
   await pagina.evaluate(() => { location.hash = 'historico'; });
   await pagina.waitForSelector('[data-modo="manutencao"]');
   await pagina.click('[data-modo="manutencao"]');

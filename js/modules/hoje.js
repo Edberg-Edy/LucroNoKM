@@ -1,5 +1,6 @@
 // Aba Hoje. Abrir o dia (data + odômetro), lançar despesas e fechar o dia com o resultado.
 // Também serve para editar um dia já fechado (o Histórico reabre o dia e manda para cá).
+import { faltaEssencial } from '../config/perfis.js';
 import { buscarDiaAberto, criarDia, atualizarDia, excluirDia, fecharDia, diasFechadosNaData, diasFechadosNoPeriodo, ultimosDias, primeiroDia } from '../services/dias.js';
 import { fixoDoDia, atrasoDosFixos, inicioDaSemana, somarDias } from './semana.js';
 import { carregarConfig } from '../services/dados.js';
@@ -51,7 +52,12 @@ export async function telaHoje(raiz, usuario) {
     lembreteDAS({ hoje: hojeISO(), meses, primeiroDia: primeiro ? primeiro.data : null }),
     lembreteBackup({ hoje: hojeISO(), ultimoBackup: ultimoBackup(), primeiroDia: primeiro ? primeiro.data : null }),
   ].filter(Boolean);
-  raiz.querySelector('#hojeAvisos').innerHTML = lembretes.map((t) => `<p class="aviso-topo" role="status">${esc(t)}</p>`).join('');
+  const avisos = lembretes.map((t) => `<p class="aviso-topo" role="status">${esc(t)}</p>`);
+  if (faltaEssencial(config)) {
+    // Sem km/l e preço do litro o combustível sairia zero e o lucro, inflado: avisa antes de fechar um dia
+    avisos.unshift('<p class="aviso-topo" role="status">Falta informar o km por litro e o preço do litro. <a href="#ajustes">Abrir Ajustes</a></p>');
+  }
+  raiz.querySelector('#hojeAvisos').innerHTML = avisos.join('');
 
   if (Array.isArray(config.categoriasDespesa) && config.categoriasDespesa.length) categorias = config.categoriasDespesa;
   let categoria = categorias[0]; // categoria de despesa selecionada

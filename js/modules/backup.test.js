@@ -182,7 +182,7 @@ test('backup com valores fora dos limites das regras e dos Ajustes é recusado',
   recusa((b) => { b.config.diasPorMes = 400; }, 'dias por mês acima de 31');
   recusa((b) => { b.config.diasPorMes = 12.5; }, 'dias por mês fracionado');
   recusa((b) => { b.config.kmPorLitro = 9999; }, 'km por litro absurdo');
-  recusa((b) => { b.config.manutencao[0].duracaoKm = 0; }, 'duração zero');
+  recusa((b) => { b.config.manutencao[0].duracaoKm = -5; }, 'duração negativa');
   recusa((b) => { b.abastecimentos[0].litros = 250; }, 'litros acima de 200 (as regras recusariam)');
   recusa((b) => { b.abastecimentos[0].odometro = 10000000; }, 'odômetro fora do normal');
   recusa((b) => { b.meses['2026-09'].observacao = 'x'.repeat(2001); }, 'observação grande demais');

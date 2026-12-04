@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { validarCampoAjuste, erroDeLimite } from './validacao.js';
 
 test('campos que precisam ser maiores que zero recusam vazio, zero e texto', () => {
-  for (const chave of ['kmPorLitro', 'precoLitro', 'diasPorMes', 'manutencao.0.duracaoKm']) {
+  for (const chave of ['kmPorLitro', 'precoLitro', 'diasPorMes']) {
     assert.equal(validarCampoAjuste(chave, '').ok, false, `${chave} vazio`);
     assert.equal(validarCampoAjuste(chave, '   ').ok, false, `${chave} só espaços`);
     assert.equal(validarCampoAjuste(chave, '0').ok, false, `${chave} zero`);
@@ -58,4 +58,9 @@ test('erroDeLimite usa os mesmos limites da tela de Ajustes', () => {
   assert.match(erroDeLimite('meta', -5), /negativo/);
   assert.match(erroDeLimite('meta', NaN), /inválido/);
   assert.equal(erroDeLimite('manutencao.0.preco', 250), null);
+});
+
+test('duração em km pode ficar zero (item não usado)', () => {
+  assert.deepEqual(validarCampoAjuste('manutencao.0.duracaoKm', ''), { ok: true, valor: 0 });
+  assert.deepEqual(validarCampoAjuste('manutencao.0.duracaoKm', '0'), { ok: true, valor: 0 });
 });

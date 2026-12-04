@@ -12,7 +12,7 @@ const REGRAS = {
   diasPorMes: { rotulo: 'Dias trabalhados por mês', positivo: true, max: 31, inteiro: true },
   limiteMei: { rotulo: 'Limite do MEI', max: 100000000 },
   preco: { rotulo: 'Preço da peça', max: 1000000 },
-  duracaoKm: { rotulo: 'Duração em km', positivo: true, max: 1000000 },
+  duracaoKm: { rotulo: 'Duração em km', max: 1000000 }, // 0 = não usar este item
   valorMensal: { rotulo: 'Valor mensal', max: 1000000 },
 };
 

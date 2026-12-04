@@ -4,6 +4,7 @@ import { salvarConfig } from '../services/dados.js';
 import { validarCampoAjuste } from './validacao.js';
 import { exemploDoDia } from './assistenteContas.js';
 import { TIPOS_EMPRESA } from './mei.js';
+import { PERFIS, modeloDoPerfil } from '../config/perfis.js';
 import { dinheiro, esc, lerNumero } from './formatos.js';
 
 export const TOTAL_PASSOS = 7; // sem contar as boas-vindas
@@ -32,18 +33,24 @@ function passo(n, c) {
       };
     case 1:
       return {
-        titulo: 'Sua moto',
+        titulo: 'Seu veículo',
         corpo: `
+        <label>Como você trabalha?
+          <select data-k="perfil">${Object.entries(PERFIS)
+            .map(([k, p]) => `<option value="${k}" ${(c.perfil || 'moto') === k ? 'selected' : ''}>${p.nome}</option>`)
+            .join('')}</select>
+        </label>
+        <p class="suave">Ao trocar, os nomes de manutenção, custos fixos e plataformas mudam para o perfil escolhido. Os valores você preenche.</p>
         <p class="suave">Isso calcula o combustível de cada dia.</p>
-        ${campo('Quantos km a moto faz por litro?', 'kmPorLitro', c.kmPorLitro, 'Não sabe? Moto 150 cc faz em média 35 km/l. O app mede o valor real depois, pelos seus abastecimentos.')}
-        ${campo('Preço do litro da gasolina (R$)', 'precoLitro', c.precoLitro, 'Pode atualizar nos Ajustes quando o preço mudar.')}`,
+        ${campo(`Quantos km o ${PERFIS[c.perfil || 'moto'].veiculo} faz por litro?`, 'kmPorLitro', c.kmPorLitro || '', `Não sabe? ${PERFIS[c.perfil || 'moto'].refKmPorLitro} O app mede o valor real depois, pelos seus abastecimentos.`)}
+        ${campo('Preço do litro do combustível (R$)', 'precoLitro', c.precoLitro || '', 'Pode atualizar nos Ajustes quando o preço mudar.')}`,
       };
     case 2:
       return {
         titulo: 'Sua meta',
         corpo: `
         <p class="suave">O app avisa se o dia bateu a meta (verde), ficou abaixo (amarelo) ou teve prejuízo (vermelho).</p>
-        ${campo('Quanto quer lucrar por dia (R$)?', 'meta', c.meta)}
+        ${campo('Quanto quer lucrar por dia (R$)?', 'meta', c.meta || '', 'Pode deixar em branco e definir depois.')}
         ${campo('Quantos dias trabalha por mês?', 'diasPorMes', c.diasPorMes, 'Usado para dividir os custos fixos entre os dias.')}
         <p class="destaque" id="resumoMeta"></p>`,
       };
@@ -51,13 +58,13 @@ function passo(n, c) {
       return {
         titulo: 'Custos fixos do mês',
         corpo: `
-        <p class="suave">Contas que você paga todo mês por causa do trabalho (imposto do MEI, celular, lavagem…). O app divide pelos dias trabalhados.</p>
+        <p class="suave">Contas que você paga todo mês por causa do trabalho (parcela ou aluguel, seguro, imposto, celular…). O app divide pelos dias trabalhados. Deixe em branco o que não paga.</p>
         ${c.fixos
           .map(
             (f, i) => `
           <div class="bloco-linha">
             ${nome('Nome', `fixos.${i}.item`, f.item)}
-            ${campo('Valor por mês (R$)', `fixos.${i}.valorMensal`, f.valorMensal)}
+            ${campo('Valor por mês (R$)', `fixos.${i}.valorMensal`, f.valorMensal || '')}
             <button type="button" class="ghost" data-acao="tirar:fixos:${i}">Remover</button>
           </div>`
           )
@@ -67,16 +74,16 @@ function passo(n, c) {
       };
     case 4:
       return {
-        titulo: 'Manutenção da moto',
+        titulo: `Manutenção do ${PERFIS[c.perfil || 'moto'].veiculo}`,
         corpo: `
-        <p class="suave">O app separa um pouco por km rodado para você ter dinheiro na hora da troca, e avisa quando chegar perto. Os valores abaixo são uma estimativa: ajuste para a sua moto.</p>
+        <p class="suave">O app separa um pouco por km rodado para você ter dinheiro na hora da troca, e avisa quando chegar perto. Preencha o preço e quantos km dura cada item. O que você não usa, deixe em branco: o app ignora.</p>
         ${c.manutencao
           .map(
             (m, i) => `
           <div class="bloco-linha">
             <b>${esc(m.item)}</b>
-            ${campo('Preço (R$)', `manutencao.${i}.preco`, m.preco)}
-            ${campo('Dura quantos km?', `manutencao.${i}.duracaoKm`, m.duracaoKm)}
+            ${campo('Preço (R$)', `manutencao.${i}.preco`, m.preco || '')}
+            ${campo('Dura quantos km?', `manutencao.${i}.duracaoKm`, m.duracaoKm || '', (PERFIS[c.perfil || 'moto'].referencias || {})[m.item] ? `Referência: cerca de ${PERFIS[c.perfil || 'moto'].referencias[m.item]} km.` : '')}
           </div>`
           )
           .join('')}
@@ -189,6 +196,15 @@ export function telaAssistente(caixa, { config, uid }) {
     atualizarResumos(raiz);
     raiz.addEventListener('input', () => atualizarResumos(raiz));
     raiz.addEventListener('change', (e) => {
+      if (e.target.dataset.k === 'perfil') {
+        const novo = e.target.value;
+        if (novo !== (c.perfil || 'moto')) {
+          const digitado = (k) => lerNumero(raiz.querySelector(`[data-k="${k}"]`)?.value) || 0;
+          const antigo = { kmPorLitro: digitado('kmPorLitro'), precoLitro: digitado('precoLitro'), meta: c.meta };
+          Object.assign(c, modeloDoPerfil(novo), antigo); // troca nomes e zera valores de itens; mantém km/l e preço já digitados
+          desenhar();
+        }
+      }
       if (e.target.dataset.k === 'tipoEmpresa') {
         const sugerido = TIPOS_EMPRESA[e.target.value]?.limite;
         if (sugerido > 0) raiz.querySelector('[data-k="limiteMei"]').value = String(sugerido);
