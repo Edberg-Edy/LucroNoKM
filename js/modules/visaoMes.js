@@ -75,7 +75,7 @@ export function htmlMetaSemana(m) {
 // Os custos fixos entram pelo valor previsto da semana inteira: folgar não diminui a conta do mês.
 export function htmlGuardarSemana(t, f) {
   const fixos = f ? f.previsto : t.fixos;
-  const total = t.manutencao + fixos; // só o que ainda vai ser pago: combustível e despesas já saíram do bolso
+  const total = (t.combustivel || 0) + (t.despesas || 0) + t.manutencao + fixos; // tudo precisa voltar ao caixa: combustível, despesas, manutenção e custos fixos
   const pl = (n) => `${n} ${n === 1 ? 'dia' : 'dias'}`;
   let nota = '';
   const doAtraso = f && f.atraso > 0.005 ? ` (inclui ${dinheiro(f.atraso)} da semana anterior)` : '';
@@ -93,6 +93,8 @@ export function htmlGuardarSemana(t, f) {
   return `
       <section class="cartao">
         <h2>Separar na semana</h2>
+        ${linha('Combustível', dinheiro(t.combustivel || 0))}
+        ${linha('Despesas', dinheiro(t.despesas || 0))}
         ${linha('Manutenção do veículo', dinheiro(t.manutencao))}
         ${linha(f ? `Custos fixos (${pl(f.dias)} de trabalho)` : 'Custos fixos', dinheiro(fixos))}
         ${linha('Separar na semana', dinheiro(total), 'total')}
@@ -217,14 +219,8 @@ export function htmlMes({ ym, resumo, anterior, info, terminou, atual, progresso
     <section class="cartao">
       <h2>Seu dinheiro do mês</h2>
       ${linha('Faturamento', dinheiro(t.faturamento))}
-      ${linha('Já usado: combustível e despesas', '− ' + dinheiro(t.combustivel + t.despesas))}
-      ${linha('Para guardar: manutenção e custos fixos', '− ' + dinheiro(t.manutencao + t.fixos))}
+      ${linha('Para guardar e repor', '− ' + dinheiro(t.combustivel + t.despesas + t.manutencao + t.fixos))}
       ${linha('Livre para gastar', dinheiro(t.lucro), 'total')}
-      ${
-        temDias
-          ? `<p class="suave" style="margin-top:8px">Guardar de verdade: ${dinheiro(t.manutencao + t.fixos)} (${dinheiro(t.manutencao)} para a manutenção e ${dinheiro(t.fixos)} para os custos fixos). O combustível e as despesas já saíram do caixa durante o mês.</p>`
-          : ''
-      }
     </section>
 
     ${temDias && fixos ? htmlFixos(fixos, t.lucro) : ''}

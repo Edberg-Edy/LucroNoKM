@@ -128,8 +128,7 @@ function passo(n, c) {
         <p class="suave">Veja como o app vai mostrar um dia seu: faturou ${dinheiro(e.faturou)} e rodou ${e.km} km (números de exemplo, com os seus ajustes).</p>
         <section class="cartao interno">
           <div class="resumo"><span>Faturamento</span><b>${dinheiro(e.faturou)}</b></div>
-          <div class="resumo"><span>Já saiu: combustível</span><b>− ${dinheiro(e.jaSaiu)}</b></div>
-          <div class="resumo"><span>Separar: manutenção e custos fixos</span><b>− ${dinheiro(e.separar)}</b></div>
+          <div class="resumo"><span>Para guardar e repor</span><b>− ${dinheiro(e.jaSaiu + e.separar)}</b></div>
           <div class="resumo total"><span>Livre para gastar (lucro)</span><b>${dinheiro(e.lucro)}</b></div>
         </section>
         <p class="suave">${e.bateuMeta ? 'Esse dia bateria a sua meta.' : 'Esse dia ficaria abaixo da sua meta de ' + dinheiro(c.meta) + '.'} Todo dia você vai ver essa conta com os valores reais.</p>`,

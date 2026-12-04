@@ -14,24 +14,17 @@ const dia = {
   },
 };
 
-test('dinheiro do dia separa combustível, despesas, manutenção e custos fixos', () => {
+test('o dia mostra tudo que precisa voltar ao caixa num cartão só: combustível, despesas, manutenção e custos fixos', () => {
   const html = htmlResultado(dia);
-  const card = html.slice(html.indexOf('Gastou no dia'), html.indexOf('Separar do dia'));
-  assert.match(card, /Combustível \(calculado\)<\/span><b>− R\$\s20,00/);
+  const card = html.slice(html.indexOf('Separar do dia'));
+  assert.match(card, /Faturamento<\/span><b>R\$\s211,19/);
+  assert.match(card, /Combustível<\/span><b>− R\$\s20,00/);
   assert.match(card, /Despesas<\/span><b>− R\$\s5,68/);
   assert.match(card, /Manutenção do veículo<\/span><b>− R\$\s15,30/);
   assert.match(card, /Custos fixos<\/span><b>− R\$\s7,54/);
-  assert.match(card, /Total gasto<\/span><b>− R\$\s48,52/);
-  assert.match(card, /Lucro líquido<\/span><b>R\$\s162,67/);
-  assert.match(html, /Livre para gastar<\/span><b>R\$\s162,67/);
-});
-
-test('separar só inclui moto e custos fixos: R$ 15,30 + R$ 7,54 = R$ 22,84; combustível e despesas já saíram', () => {
-  const html = htmlResultado(dia);
-  assert.match(html, /Já saiu: combustível e despesas<\/span><b>− R\$\s25,68/);
-  assert.match(html, /Separar: manutenção e custos fixos<\/span><b>− R\$\s22,84/);
-  assert.match(html, /Separe R\$\s22,84 deste dia: R\$\s15,30 para a manutenção e R\$\s7,54 para os custos fixos\. O combustível e as despesas já saíram/);
-  assert.doesNotMatch(html, /para repor as despesas/);
+  assert.match(card, /Para guardar e repor<\/span><b>− R\$\s48,52/);
+  assert.match(card, /Livre para gastar<\/span><b>R\$\s162,67/);
+  assert.doesNotMatch(html, /Já saiu|Gastou no dia/);
 });
 
 test('dia no prejuízo ainda avisa que o guardado sai do bolso', () => {
