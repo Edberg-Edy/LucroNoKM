@@ -337,7 +337,7 @@ export async function telaHistorico(caixa, usuario) {
         ${linha('Despesas', '− ' + dinheiro(t.despesas))}
         ${linha('Manutenção do veículo', '− ' + dinheiro(t.manutencao))}
         ${linha('Custos fixos', '− ' + dinheiro(t.fixos))}
-        ${linha('Total gasto', '− ' + dinheiro(t.gastos), 'total')}
+        ${linha('Para guardar e repor', '− ' + dinheiro(t.gastos), 'total')}
         ${linha('Lucro líquido', dinheiro(t.lucro), 'total')}
       </section>
 

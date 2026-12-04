@@ -63,17 +63,11 @@ export function htmlResultado(dia) {
         )
         .join('')}
       ${linha('Faturamento', dinheiro(c.faturamento), 'total')}
-    </section>
-
-    <section class="cartao">
-      <h2>Separar do dia</h2>
-      ${linha('Faturamento', dinheiro(c.faturamento))}
       ${linha('Combustível', '− ' + dinheiro(c.combustivel))}
       ${linha('Despesas', '− ' + dinheiro(c.despesas))}
       ${linha('Manutenção do veículo', '− ' + dinheiro(c.manutencao))}
       ${linha('Custos fixos', '− ' + dinheiro(c.fixos))}
       ${linha('Para guardar e repor', '− ' + dinheiro(c.gastos), 'total')}
-      ${linha('Livre para gastar', dinheiro(c.livre), 'total')}
       ${prejuizo ? `<p class="suave" style="margin-top:8px">${prejuizo.trim()}</p>` : ''}
     </section>
     </div>

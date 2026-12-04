@@ -71,11 +71,10 @@ export function htmlMetaSemana(m) {
       </section>`;
 }
 
-// Card "Separar na semana". t = totais da semana; f = resultado de fixosDaSemana (ou null sem custos fixos).
+// Card "Custos fixos da semana" (só aparece quando falta descontar ou há atraso). t = totais da semana; f = resultado de fixosDaSemana (ou null sem custos fixos).
 // Os custos fixos entram pelo valor previsto da semana inteira: folgar não diminui a conta do mês.
 export function htmlGuardarSemana(t, f) {
   const fixos = f ? f.previsto : t.fixos;
-  const total = (t.combustivel || 0) + (t.despesas || 0) + t.manutencao + fixos; // tudo precisa voltar ao caixa: combustível, despesas, manutenção e custos fixos
   const pl = (n) => `${n} ${n === 1 ? 'dia' : 'dias'}`;
   let nota = '';
   const doAtraso = f && f.atraso > 0.005 ? ` (inclui ${dinheiro(f.atraso)} da semana anterior)` : '';
@@ -90,15 +89,12 @@ export function htmlGuardarSemana(t, f) {
   } else if (doAtraso) {
     nota = `Custos fixos${doAtraso}.`;
   }
+  if (!nota) return ''; // sem diferença nos custos fixos não há o que mostrar: o Resultado da semana já traz os números
   return `
       <section class="cartao">
-        <h2>Separar na semana</h2>
-        ${linha('Combustível', dinheiro(t.combustivel || 0))}
-        ${linha('Despesas', dinheiro(t.despesas || 0))}
-        ${linha('Manutenção do veículo', dinheiro(t.manutencao))}
-        ${linha(f ? `Custos fixos (${pl(f.dias)} de trabalho)` : 'Custos fixos', dinheiro(fixos))}
-        ${linha('Separar na semana', dinheiro(total), 'total')}
-        ${nota ? `<p class="suave" style="margin-top:8px">${nota}</p>` : ''}
+        <h2>Custos fixos da semana</h2>
+        ${linha(f ? `Previsto (${pl(f.dias)} de trabalho)` : 'Previsto', dinheiro(fixos))}
+        <p class="suave" style="margin-top:8px">${nota}</p>
       </section>`;
 }
 

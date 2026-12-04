@@ -104,11 +104,11 @@ test('semana: "guardar" usa os custos fixos previstos da semana inteira e avisa 
   const t = { combustivel: 177.36, manutencao: 131.4, despesas: 10, fixos: 39.24 };
   const f = { dias: 6, previsto: 54.48, descontado: 39.24, falta: 15.24, semanaAtual: true, diasRestantes: 1, extraPorDia: 15.24 };
   const html = htmlGuardarSemana(t, f);
-  assert.match(html, /Custos fixos \(6 dias de trabalho\)/);
+  assert.match(html, /Previsto \(6 dias de trabalho\)/);
   assert.match(html, /R\$\s54,48/);
-  assert.match(html, /R\$\s373,24/); // 177,36 + 10 + 131,40 + 54,48: tudo que volta ao caixa
+  assert.match(html, /Custos fixos da semana/);
   assert.match(html, /Faltam R\$\s15,24 de custos fixos\. Restam 1 dia de trabalho: R\$\s15,24 por dia/);
-  assert.match(htmlGuardarSemana(t, null), /R\$\s358,00/); // 177,36 + 10 + 131,40 + 39,24
+  assert.equal(htmlGuardarSemana(t, null), ''); // sem diferença nos custos fixos, o cartão não aparece
 });
 
 test('mês: sem o cartão "Seu dinheiro do mês" (o Resumo do mês já tem tudo)', () => {

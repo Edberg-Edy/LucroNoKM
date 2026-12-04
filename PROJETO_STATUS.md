@@ -69,6 +69,7 @@ Atualizado a cada etapa fechada. Contexto completo em [README.md](README.md) e [
 | 64 | Valores sugeridos opcionais no assistente (base: Honda CG 160 e Renault Kwid), só preenchem campos vazios; botão Descartar viagem; textos neutros (veículo). |
 | 65 | Resultado simplificado: um cartão "Separar do dia" com faturamento, combustível, despesas, manutenção, custos fixos, "Para guardar e repor" e "Livre para gastar" (dia, semana e mês). |
 | 66 | Visão do mês sem os cartões "Seu dinheiro do mês" e "Custos fixos do mês" (este só aparece se o mês fechou com diferença). |
+| 67 | Menos repetição: dia com um cartão só (faturamento, gastos, para guardar e repor; sem "Livre para gastar", o lucro fica no topo); semana sem o cartão "Separar na semana" repetido (só "Custos fixos da semana" quando falta desconto). |
 | 28 | Acessibilidade (axe no teste de navegador, zero problemas em todas as telas, foco ao trocar de aba), boas-vindas no primeiro acesso, política de privacidade e "Apagar todos os meus dados" | ✅ v0.28 |
 | 27 | Histórico carrega por ano (escala para anos de uso); regras do Firestore validam tipos e só liberam as 4 coleções do app, com teste no emulador (CI) | ✅ v0.27 |
 | 26 | Robustez: teste de navegador (Playwright com Firebase de mentira), lint, guarda da versão do cache, diagnóstico de erros em Ajustes e lembrete de backup a cada 30 dias | ✅ v0.26 |

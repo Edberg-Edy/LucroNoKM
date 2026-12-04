@@ -14,16 +14,17 @@ const dia = {
   },
 };
 
-test('o dia mostra tudo que precisa voltar ao caixa num cartão só: combustível, despesas, manutenção e custos fixos', () => {
+test('o dia mostra os gastos e o total a guardar e repor no mesmo cartão do faturamento: combustível, despesas, manutenção e custos fixos', () => {
   const html = htmlResultado(dia);
-  const card = html.slice(html.indexOf('Separar do dia'));
+  const card = html.slice(html.indexOf('Seu dinheiro do dia'));
   assert.match(card, /Faturamento<\/span><b>R\$\s211,19/);
   assert.match(card, /Combustível<\/span><b>− R\$\s20,00/);
   assert.match(card, /Despesas<\/span><b>− R\$\s5,68/);
   assert.match(card, /Manutenção do veículo<\/span><b>− R\$\s15,30/);
   assert.match(card, /Custos fixos<\/span><b>− R\$\s7,54/);
   assert.match(card, /Para guardar e repor<\/span><b>− R\$\s48,52/);
-  assert.match(card, /Livre para gastar<\/span><b>R\$\s162,67/);
+  assert.doesNotMatch(card, /Livre para gastar/); // o lucro líquido do topo é o mesmo valor
+  assert.equal((html.match(/Faturamento<\/span>/g) || []).length, 1);
   assert.doesNotMatch(html, /Já saiu|Gastou no dia/);
 });
 
