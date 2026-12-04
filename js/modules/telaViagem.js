@@ -144,6 +144,7 @@ async function minhaViagem(caixa, usuario, aoSaberConsumo) {
           <button type="button" class="botao" data-acao="encerrar">Confirmar fim da viagem</button>
           <button type="button" class="ghost" data-acao="cancelarFim">Cancelar</button>`
         : '<button type="button" class="botao secundario" data-acao="pedirFim">Encerrar viagem</button>'}
+        <button type="button" class="ghost" data-acao="descartar">${confirmando === 'descartar' ? 'Toque de novo para descartar esta viagem' : 'Descartar esta viagem'}</button>
       </section>`;
     }
     caixa.innerHTML = html;
@@ -166,6 +167,7 @@ async function minhaViagem(caixa, usuario, aoSaberConsumo) {
     if (!b || ocupado) return;
     msg = '';
     msgErro = false;
+    if (!b.dataset.excluirLanc && !b.dataset.excluirViagem && b.dataset.acao !== 'descartar') confirmando = null; // outro toque cancela a confirmação
     ocupado = true;
     try {
       const acao = b.dataset.acao;
@@ -196,6 +198,20 @@ async function minhaViagem(caixa, usuario, aoSaberConsumo) {
             viagens[viagens.indexOf(aberta)] = atualizada;
             aberta = atualizada;
             msg = 'Lançado ✓';
+          }
+        }
+      } else if (acao === 'descartar') {
+        if (confirmando !== 'descartar') confirmando = 'descartar';
+        else {
+          confirmando = null;
+          try {
+            await excluirViagem(usuario.uid, aberta.id);
+            viagens = viagens.filter((x) => x.id !== aberta.id);
+            aberta = null;
+            encerrando = false;
+          } catch (err) {
+            msg = `Não foi possível descartar (${err.code || 'erro'}).`;
+            msgErro = true;
           }
         }
       } else if (acao === 'pedirFim') {
