@@ -257,6 +257,12 @@ export async function telaAjustes(caixa, usuario) {
       </section>
 
       <section class="cartao">
+        <h2>Como calculamos</h2>
+        <p class="suave">Veja, em palavras simples, como o app faz cada conta.</p>
+        <a class="botao secundario" href="#como-calculamos">Ver como calculamos</a>
+      </section>
+
+      <section class="cartao">
         <h2>Passo a passo inicial</h2>
         <p class="suave">Esqueceu como o app funciona? Veja de novo o passo a passo de configuração. Os valores atuais já aparecem preenchidos.</p>
         <button type="button" class="botao secundario" data-acao="verAssistente">Ver o passo a passo de novo</button>

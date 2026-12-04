@@ -72,6 +72,7 @@ Atualizado a cada etapa fechada. Contexto completo em [README.md](README.md) e [
 | 67 | Menos repetição: dia com um cartão só (faturamento, gastos, para guardar e repor; sem "Livre para gastar", o lucro fica no topo); semana sem o cartão "Separar na semana" repetido (só "Custos fixos da semana" quando falta desconto). |
 | 68 | Combustível do mês com um só valor ("Usado nas contas", igual ao Resumo do mês); "Pago na bomba" removido. |
 | 69 | Base dos planos (desligada): `COBRANCA_ATIVA=false` em config/planos.js; módulo planos.js com funções pagas (histórico do ano, alertas de manutenção, viagens, planilha, relatório MEI, mais de um veículo); o plano vem do convite e fica lembrado no aparelho. Com a chave desligada nada muda. |
+| 70 | Tela "Como calculamos" (explica cada conta e traz aviso de que não é consultoria), aberta pelos Ajustes e pela tela de entrada, sem precisar de login. |
 | 28 | Acessibilidade (axe no teste de navegador, zero problemas em todas as telas, foco ao trocar de aba), boas-vindas no primeiro acesso, política de privacidade e "Apagar todos os meus dados" | ✅ v0.28 |
 | 27 | Histórico carrega por ano (escala para anos de uso); regras do Firestore validam tipos e só liberam as 4 coleções do app, com teste no emulador (CI) | ✅ v0.27 |
 | 26 | Robustez: teste de navegador (Playwright com Firebase de mentira), lint, guarda da versão do cache, diagnóstico de erros em Ajustes e lembrete de backup a cada 30 dias | ✅ v0.26 |

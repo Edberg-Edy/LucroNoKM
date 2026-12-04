@@ -889,3 +889,5 @@ input[type="date"] { min-width: 0; }
 .login form .ghost { width: 100%; margin-top: 4px; }
 
 .aviso-topo a { color: inherit; font-weight: 700; text-decoration: underline; }
+
+a.botao { display: block; text-align: center; text-decoration: none; box-sizing: border-box; }

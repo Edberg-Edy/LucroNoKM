@@ -10,6 +10,7 @@ import { telaAjustes } from './modules/ajustes.js';
 import { instalarCapturaDeErros } from './modules/erros.js';
 import { verificarConvite, conviteConhecido } from './services/acesso.js';
 import { telaViagem } from './modules/telaViagem.js';
+import { telaComoCalculamos } from './modules/comoCalculamos.js';
 import { telaSemAcesso } from './modules/semAcesso.js';
 
 // Abas do app. O conteúdo real de cada uma será criado nas próximas etapas.
@@ -41,6 +42,13 @@ function desenhar() {
   if (carregando) {
     menu.hidden = true;
     tela.innerHTML = '<p class="suave">Carregando…</p>';
+    return;
+  }
+
+  // Tela "Como calculamos": abre com ou sem login (link nos Ajustes e na tela de entrada)
+  if (location.hash === '#como-calculamos') {
+    menu.hidden = true;
+    telaComoCalculamos(tela, { aoVoltar: () => { location.hash = usuario ? 'ajustes' : ''; } });
     return;
   }
 

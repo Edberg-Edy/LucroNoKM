@@ -20,6 +20,7 @@ export function telaLogin(tela) {
       </form>
       <p class="erro" id="erro" role="alert"></p>
       <p class="suave" id="infoLogin" role="status"></p>
+      <p class="suave"><a href="#como-calculamos">Como calculamos</a></p>
       <p class="suave"><a href="#viagem">🧭 Calculadora de viagem (sem entrar)</a></p>
       <p class="suave"><a href="privacidade.html" target="_blank" rel="noopener">Política de privacidade</a></p>
     </section>`;
