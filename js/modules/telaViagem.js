@@ -3,6 +3,7 @@
 import { vouGastar } from './viagem.js';
 import { validarLancamento, resumoViagem, validarFim, ultimoConsumoReal, TIPOS } from './viagemConta.js';
 import { dinheiro, dataBR, hojeISO, esc, lerNumero } from './formatos.js';
+import { podeUsar, htmlBloqueado } from './planos.js';
 import { listarViagens, novoIdDeViagem, salvarViagem, excluirViagem } from '../services/viagens.js';
 
 const n2 = (n) => n.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -45,7 +46,8 @@ export function telaViagem(tela, { aoVoltar, usuario } = {}) {
   const voltar = tela.querySelector('#voltar');
   if (voltar) voltar.addEventListener('click', aoVoltar);
 
-  if (usuario) minhaViagem(tela.querySelector('#minhaViagem'), usuario, (kmL) => {
+  if (usuario && !podeUsar('viagens')) tela.querySelector('#minhaViagem').innerHTML = htmlBloqueado('viagens');
+  else if (usuario) minhaViagem(tela.querySelector('#minhaViagem'), usuario, (kmL) => {
     if (!kmL) return;
     tela.querySelector('#dicaConsumo').innerHTML =
       `Seu km/l real na estrada (última viagem): <strong>${n1(kmL)}</strong> <button type="button" class="ghost" id="usarKmL">Usar</button>`;

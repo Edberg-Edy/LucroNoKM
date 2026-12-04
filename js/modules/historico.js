@@ -1,4 +1,5 @@
 // Aba Histórico: visão da semana (gráficos, resumo, lista de dias com editar e excluir, limite do MEI no alerta do topo) e visão do mês (fechamento mensal).
+import { podeUsar, htmlBloqueado } from './planos.js';
 import { listarDiasFechadosDoAno, buscarDiaAberto, reabrirDia, excluirDia } from '../services/dias.js';
 import { carregarConfig } from '../services/dados.js';
 import { listarAbastecimentos, excluirAbastecimento } from '../services/abastecimentos.js';
@@ -183,6 +184,10 @@ export async function telaHistorico(caixa, usuario) {
       <button type="button" data-modo="manutencao" aria-pressed="${modo === 'manutencao'}">Manutenção</button>
     </div>`;
 
+    if (modo === 'ano' && !podeUsar('historicoAno')) {
+      caixa.innerHTML = avisoHtml + seletor + htmlBloqueado('historicoAno');
+      return;
+    }
     if (modo === 'ano') {
       caixa.innerHTML =
         avisoHtml +
@@ -191,6 +196,10 @@ export async function telaHistorico(caixa, usuario) {
       return;
     }
 
+    if (modo === 'manutencao' && !podeUsar('alertasManutencao')) {
+      caixa.innerHTML = avisoHtml + seletor + htmlBloqueado('alertasManutencao');
+      return;
+    }
     if (modo === 'manutencao') {
       caixa.innerHTML =
         avisoHtml +
@@ -587,6 +596,7 @@ export async function telaHistorico(caixa, usuario) {
         anoTela = String(Number(anoTela) + (botao.dataset.ano === 'anterior' ? -1 : 1));
       });
     }
+    if ((botao.dataset.acao === 'csvAno' || botao.dataset.acao === 'csv') && !podeUsar('planilha')) return;
     if (botao.dataset.acao === 'csvAno') {
       baixarCSV(anoTela, csvDoAno(dias, anoTela));
       return;
