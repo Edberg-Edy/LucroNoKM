@@ -4,6 +4,7 @@ import { carregarConfig, salvarConfig } from '../services/dados.js';
 import { listarTodosDias, listarDiasFechados, atualizarDiasEmLote, restaurarDias } from '../services/dias.js';
 import { listarAbastecimentos, restaurarAbastecimentos } from '../services/abastecimentos.js';
 import { listarManutencoes, restaurarManutencoes } from '../services/manutencoes.js';
+import { listarViagens } from '../services/viagens.js';
 import { listarMeses, salvarMes } from '../services/meses.js';
 import { manutencaoPorKm, combustivelPorKm, fixoPorDia, parametrosDoDia, recalcularDiaFechado } from './calculos.js';
 import { mesDe } from './mes.js';
@@ -282,7 +283,7 @@ export async function telaAjustes(caixa, usuario) {
 
       <section class="cartao">
         <h2>Seus dados e privacidade</h2>
-        <p class="suave">Seus dados ficam na sua conta e só você os acessa. <a href="privacidade.html" target="_blank" rel="noopener">Ler a política de privacidade</a>.</p>
+        <p class="suave">Seus dados ficam na sua conta e só você os acessa. <a href="privacidade.html" target="_blank" rel="noopener">Ler a política de privacidade</a> e os <a href="termos.html" target="_blank" rel="noopener">termos de uso</a>.</p>
         <button type="button" class="botao secundario" data-acao="pedirApagar">Apagar todos os meus dados</button>
         <div id="confirmarApagar" hidden>
           <p class="erro">Isso apaga para sempre todos os seus dias, abastecimentos, fechamentos de mês e ajustes. Baixe um backup antes, se quiser guardar.</p>
@@ -362,14 +363,15 @@ export async function telaAjustes(caixa, usuario) {
     const aviso = caixa.querySelector('#statusBackup');
     aviso.textContent = 'Gerando backup…';
     try {
-      const [dias, meses, abastecimentos, manutencoes] = await Promise.all([
+      const [dias, meses, abastecimentos, manutencoes, viagens] = await Promise.all([
         listarTodosDias(usuario.uid),
         listarMeses(usuario.uid, { completo: true }),
         listarAbastecimentos(usuario.uid, { completo: true }),
         listarManutencoes(usuario.uid, { completo: true }),
+        listarViagens(usuario.uid),
       ]);
-      baixarBackup(montarBackup(config, dias, new Date(), meses, abastecimentos, manutencoes));
-      aviso.textContent = `Backup baixado (${dias.length} dias, ${Object.keys(meses).length} meses, ${abastecimentos.length} abastecimentos e ${manutencoes.length} trocas).`;
+      baixarBackup(montarBackup(config, dias, new Date(), meses, abastecimentos, manutencoes, viagens));
+      aviso.textContent = `Backup baixado (${dias.length} dias, ${Object.keys(meses).length} meses, ${abastecimentos.length} abastecimentos e ${manutencoes.length} trocas e ${viagens.length} viagens).`;
     } catch (e) {
       aviso.textContent =
         e.code === 'sem-servidor'

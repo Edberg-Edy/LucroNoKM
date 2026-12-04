@@ -26,7 +26,7 @@ const idValido = (id) => texto(id) && id !== '' && id.length <= 200 && !id.inclu
 
 // Monta o conteúdo do backup. Os dias saem em ordem de data. "meses" são os fechamentos e checklists (opcional).
 // "abastecimentos" é a lista de abastecimentos de combustível (opcional; backups antigos não têm).
-export function montarBackup(config, dias, agora = new Date(), meses = {}, abastecimentos = [], manutencoes = []) {
+export function montarBackup(config, dias, agora = new Date(), meses = {}, abastecimentos = [], manutencoes = [], viagens = []) {
   return {
     app: NOME_APP,
     versao: 1,
@@ -36,6 +36,7 @@ export function montarBackup(config, dias, agora = new Date(), meses = {}, abast
     meses,
     abastecimentos: [...abastecimentos].sort((a, b) => (a.data < b.data ? -1 : a.data > b.data ? 1 : 0)),
     manutencoes: [...manutencoes].sort((a, b) => (a.data < b.data ? -1 : a.data > b.data ? 1 : 0)),
+    viagens: [...viagens].sort((a, b) => (a.data < b.data ? -1 : a.data > b.data ? 1 : 0)), // só para você levar com você: ainda não são restauradas
   };
 }
 
