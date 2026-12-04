@@ -133,7 +133,6 @@ function htmlCombustivel(c) {
       <h2>Combustível do mês</h2>
       ${aviso}
       <div class="indicadores sem-caixa">
-        <div><span>Pago na bomba</span><b>${dinheiro(c.valor)}</b></div>
         <div><span>Usado nas contas</span><b>${dinheiro(c.estimado)}</b></div>
         <div><span>Litros abastecidos</span><b>${litrosBR(c.litros)} L</b></div>
         <div><span>Consumo médio${c.kmPorLitro === null ? ' (aproximado)' : ''}</span><b>${consumo === null ? '—' : kmL(consumo) + ' km/l'}</b></div>
@@ -141,7 +140,7 @@ function htmlCombustivel(c) {
       </div>
       <details class="como">
         <summary>Como é calculado?</summary>
-        <p class="suave">"Pago na bomba" soma os litros abastecidos no mês × o preço do litro dos Ajustes (ou o valor pago, se você informou). "Usado nas contas" é o combustível que os dias fechados calcularam (km ÷ km/l × preço do litro). O consumo medido só aparece com dois abastecimentos em que você marcou "Completei o tanque"; o aproximado usa todos (km rodados ÷ litros) e fica mais certo a cada mês.</p>
+        <p class="suave">"Usado nas contas" é o combustível que os dias fechados calcularam (km ÷ km/l × preço do litro): o mesmo valor do Resumo do mês. O consumo medido só aparece com dois abastecimentos em que você marcou "Completei o tanque"; o aproximado usa todos (km rodados ÷ litros) e fica mais certo a cada mês.</p>
       </details>
     </section>`;
 }
