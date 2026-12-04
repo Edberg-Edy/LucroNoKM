@@ -24,6 +24,37 @@ export const PERFIS = {
   },
 };
 
+// Valores sugeridos (opcionais), tomando como base um modelo comum de cada perfil. São ESTIMATIVAS médias:
+// preço de peça varia por região e marca. A pessoa vê, confere e ajusta. O preço do litro não entra (muda todo dia).
+// Moto (CG 160): consumo ~40 a 45 km/l, óleo a cada ~3.000 km no uso urbano, kit relação 20 a 25 mil km, revisão a cada 6.000 km.
+// Carro (Kwid): revisão a cada 10.000 km (~R$ 500); pneus, freios e demais itens são estimativas.
+export const SUGESTOES = {
+  moto: {
+    base: 'Honda CG 160',
+    kmPorLitro: 40,
+    itens: {
+      'Óleo e filtro': { preco: 60, duracaoKm: 3000 },
+      'Pneu traseiro': { preco: 230, duracaoKm: 10000 },
+      'Pneu dianteiro': { preco: 185, duracaoKm: 15000 },
+      'Kit relação': { preco: 250, duracaoKm: 20000 },
+      Freios: { preco: 110, duracaoKm: 10000 },
+      'Revisões e imprevistos': { preco: 250, duracaoKm: 6000 },
+    },
+  },
+  carro: {
+    base: 'Renault Kwid',
+    kmPorLitro: 12,
+    itens: {
+      'Óleo e filtros': { preco: 250, duracaoKm: 10000 },
+      'Pneus (jogo de 4)': { preco: 1200, duracaoKm: 40000 },
+      'Pastilhas e freios': { preco: 250, duracaoKm: 30000 },
+      'Alinhamento e balanceamento': { preco: 120, duracaoKm: 10000 },
+      'Correia e velas': { preco: 400, duracaoKm: 40000 },
+      'Revisões e imprevistos': { preco: 300, duracaoKm: 10000 },
+    },
+  },
+};
+
 // Ajustes de um perfil, com valores zerados. Usado na conta nova e ao trocar de perfil no assistente.
 export function modeloDoPerfil(perfil) {
   const p = PERFIS[perfil] || PERFIS.moto;

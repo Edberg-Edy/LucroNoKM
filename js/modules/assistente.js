@@ -4,7 +4,7 @@ import { salvarConfig } from '../services/dados.js';
 import { validarCampoAjuste } from './validacao.js';
 import { exemploDoDia } from './assistenteContas.js';
 import { TIPOS_EMPRESA } from './mei.js';
-import { PERFIS, modeloDoPerfil } from '../config/perfis.js';
+import { PERFIS, SUGESTOES, modeloDoPerfil } from '../config/perfis.js';
 import { dinheiro, esc, lerNumero } from './formatos.js';
 
 export const TOTAL_PASSOS = 7; // sem contar as boas-vindas
@@ -43,7 +43,8 @@ function passo(n, c) {
         <p class="suave">Ao trocar, os nomes de manutenção, custos fixos e plataformas mudam para o perfil escolhido. Os valores você preenche.</p>
         <p class="suave">Isso calcula o combustível de cada dia.</p>
         ${campo(`Quantos km o ${PERFIS[c.perfil || 'moto'].veiculo} faz por litro?`, 'kmPorLitro', c.kmPorLitro || '', `Não sabe? ${PERFIS[c.perfil || 'moto'].refKmPorLitro} O app mede o valor real depois, pelos seus abastecimentos.`)}
-        ${campo('Preço do litro do combustível (R$)', 'precoLitro', c.precoLitro || '', 'Pode atualizar nos Ajustes quando o preço mudar.')}`,
+        ${campo('Preço do litro do combustível (R$)', 'precoLitro', c.precoLitro || '', 'Pode atualizar nos Ajustes quando o preço mudar.')}
+        <button type="button" class="botao secundario" data-acao="sugerir">Sugerir o km/l (base: ${SUGESTOES[c.perfil || 'moto'].base})</button>`,
       };
     case 2:
       return {
@@ -87,6 +88,8 @@ function passo(n, c) {
           </div>`
           )
           .join('')}
+        <button type="button" class="botao secundario" data-acao="sugerir">Usar valores sugeridos (base: ${SUGESTOES[c.perfil || 'moto'].base})</button>
+        <p class="suave">Os sugeridos são estimativas médias e só preenchem os campos vazios. Confira os preços na sua região.</p>
         <p class="suave">Depois, na aba Histórico → Manutenção, lance a última troca de cada item para o app começar a avisar.</p>`,
       };
     case 5:
@@ -234,6 +237,22 @@ export function telaAssistente(caixa, { config, uid }) {
     if (!botao) return;
     const raiz = caixa.querySelector('#assistente');
     const acao = botao.dataset.acao || '';
+    if (acao === 'sugerir') {
+      // Preenche só o que está vazio, para não apagar nada que a pessoa digitou
+      const sug = SUGESTOES[c.perfil || 'moto'];
+      const poe = (k, v) => {
+        const el = raiz.querySelector(`[data-k="${k}"]`);
+        if (el && !lerNumero(el.value)) el.value = String(v).replace('.', ',');
+      };
+      poe('kmPorLitro', sug.kmPorLitro);
+      c.manutencao.forEach((m, i) => {
+        const s = sug.itens[m.item];
+        if (!s) return;
+        poe(`manutencao.${i}.preco`, s.preco);
+        poe(`manutencao.${i}.duracaoKm`, s.duracaoKm);
+      });
+      return;
+    }
     if (acao === 'voltar') {
       lerCampos(raiz, c); // guarda o que já foi digitado, mesmo incompleto não bloqueia
       n = Math.max(0, n - 1);
