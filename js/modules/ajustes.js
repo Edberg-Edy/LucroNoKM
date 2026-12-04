@@ -1,4 +1,4 @@
-// Tela de Ajustes: dados da moto, manutenção, custos fixos e plataformas.
+// Tela de Ajustes: dados do veículo, manutenção, custos fixos e plataformas.
 // Cada alteração é salva sozinha no Firestore (não existe botão "Salvar").
 import { carregarConfig, salvarConfig } from '../services/dados.js';
 import { listarTodosDias, listarDiasFechados, atualizarDiasEmLote, restaurarDias } from '../services/dias.js';
@@ -24,7 +24,7 @@ const dinheiro3 = (n) =>
 const campos = [
   ['meta', 'Meta diária de lucro (R$)'],
   ['contasMes', 'Contas do mês a cobrir (R$, 0 = não usar)'],
-  ['kmPorLitro', 'Km por litro da moto'],
+  ['kmPorLitro', 'Km por litro do veículo'],
   ['precoLitro', 'Preço do litro (R$)'],
   ['diasPorMes', 'Dias trabalhados por mês'],
 ];
@@ -99,7 +99,7 @@ export async function telaAjustes(caixa, usuario) {
         `Nos Ajustes: ${kmL(config.kmPorLitro)} km/l. Para uma medida exata, marque "Completei o tanque" em dois abastecimentos.`;
     } else if (!consumo) {
       texto.textContent =
-        'Ainda não dá para medir. Registre os abastecimentos na aba Hoje (odômetro e litros) e o app calcula o km/l real da sua moto.';
+        'Ainda não dá para medir. Registre os abastecimentos na aba Hoje (odômetro e litros) e o app calcula o km/l real do seu veículo.';
     } else {
       const real = Math.round(consumo.kmPorLitro * 10) / 10;
       const atual = config.kmPorLitro;
@@ -172,7 +172,7 @@ export async function telaAjustes(caixa, usuario) {
       </section>
 
       <section class="cartao">
-        <h2>Consumo real da moto</h2>
+        <h2>Consumo real do veículo</h2>
         <p class="suave" id="consumoReal" role="status">Calculando…</p>
         <button type="button" class="botao secundario" data-acao="usarConsumo" style="display:none">Usar o consumo medido</button>
       </section>
@@ -187,7 +187,7 @@ export async function telaAjustes(caixa, usuario) {
 
       <div class="col b">
       <section class="cartao">
-        <h2>Manutenção da moto</h2>
+        <h2>Manutenção do veículo</h2>
         <p class="suave">Preço da peça e quantos km ela dura. O app soma o custo por km.</p>
         <div class="linha l3 cab"><span>Item</span><span>Preço (R$)</span><span>Dura (km)</span><span></span></div>
         ${config.manutencao
@@ -204,7 +204,7 @@ export async function telaAjustes(caixa, usuario) {
         <button type="button" class="botao secundario" data-acao="adicionar:manutencao">+ Item</button>
         ${linhaResumo('Manutenção por km', 'manut')}
         ${linhaResumo('Combustível por km', 'comb')}
-        ${linhaResumo('Custo total por km da moto', 'total', 'total')}
+        ${linhaResumo('Custo total por km do veículo', 'total', 'total')}
       </section>
       </div>
 

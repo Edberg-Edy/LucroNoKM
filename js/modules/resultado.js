@@ -32,7 +32,7 @@ export function htmlResultado(dia) {
     ? `<p class="suave aviso">Informe ${faltas.join(' e ')} para completar os números acima.</p>`
     : '';
 
-  // Só se separa o que ainda vai ser pago: moto (manutenção) e custos fixos.
+  // Só se separa o que ainda vai ser pago: manutenção e custos fixos.
   // Combustível e despesas já saíram do bolso, então ficam em "Já saiu" e não viram dinheiro a guardar.
   const jaSaiu = c.combustivel + c.despesas;
   const separar = c.manutencao + c.fixos;
@@ -74,7 +74,7 @@ export function htmlResultado(dia) {
       <h2>Gastou no dia</h2>
       ${linha('Combustível (calculado)', '− ' + dinheiro(c.combustivel))}
       ${linha('Despesas', '− ' + dinheiro(c.despesas))}
-      ${linha('Manutenção da moto', '− ' + dinheiro(c.manutencao))}
+      ${linha('Manutenção do veículo', '− ' + dinheiro(c.manutencao))}
       ${linha('Custos fixos', '− ' + dinheiro(c.fixos))}
       ${linha('Total gasto', '− ' + dinheiro(c.gastos), 'total')}
       ${linha('Lucro líquido', dinheiro(c.lucro), 'total')}
@@ -84,9 +84,9 @@ export function htmlResultado(dia) {
       <h2>Separar do dia</h2>
       ${linha('Faturamento', dinheiro(c.faturamento))}
       ${linha('Já saiu: combustível e despesas', '− ' + dinheiro(jaSaiu))}
-      ${linha('Separar: moto e custos fixos', '− ' + dinheiro(separar))}
+      ${linha('Separar: manutenção e custos fixos', '− ' + dinheiro(separar))}
       ${linha('Livre para gastar', dinheiro(c.livre), 'total')}
-      <p class="suave" style="margin-top:8px">Separe ${dinheiro(separar)} deste dia: ${dinheiro(c.manutencao)} para a moto e ${dinheiro(c.fixos)} para os custos fixos. O combustível e as despesas já saíram do seu bolso.${prejuizo}</p>
+      <p class="suave" style="margin-top:8px">Separe ${dinheiro(separar)} deste dia: ${dinheiro(c.manutencao)} para a manutenção e ${dinheiro(c.fixos)} para os custos fixos. O combustível e as despesas já saíram do seu bolso.${prejuizo}</p>
     </section>
     </div>
     </div>`;

@@ -169,7 +169,7 @@ export async function telaHoje(raiz, usuario) {
         <label>Odômetro no início (km)
           <input type="text" inputmode="decimal" id="odometro" placeholder="Ex.: 12450" value="${sugerido ?? ''}">
         </label>
-        ${sugerido !== null ? `<p class="suave">Sugerido: onde o último dia terminou. Confira com o painel da moto.</p>` : ''}
+        ${sugerido !== null ? `<p class="suave">Sugerido: onde o último dia terminou. Confira com o painel do veículo.</p>` : ''}
         <p class="erro" id="erro" role="alert"></p>
         <button type="button" class="botao" data-acao="abrir">Abrir o dia</button>
         <p class="suave" style="margin-top:12px">Esqueceu de lançar um dia? Troque a data acima.</p>

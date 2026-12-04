@@ -93,7 +93,7 @@ export function htmlGuardarSemana(t, f) {
   return `
       <section class="cartao">
         <h2>Separar na semana</h2>
-        ${linha('Manutenção da moto', dinheiro(t.manutencao))}
+        ${linha('Manutenção do veículo', dinheiro(t.manutencao))}
         ${linha(f ? `Custos fixos (${pl(f.dias)} de trabalho)` : 'Custos fixos', dinheiro(fixos))}
         ${linha('Separar na semana', dinheiro(total), 'total')}
         ${nota ? `<p class="suave" style="margin-top:8px">${nota}</p>` : ''}
@@ -208,7 +208,7 @@ export function htmlMes({ ym, resumo, anterior, info, terminou, atual, progresso
       <h2>Resumo do mês</h2>
       ${linha('Faturamento', dinheiro(t.faturamento), 'total')}
       ${linha('Combustível', '− ' + dinheiro(t.combustivel))}
-      ${linha('Manutenção da moto', '− ' + dinheiro(t.manutencao))}
+      ${linha('Manutenção do veículo', '− ' + dinheiro(t.manutencao))}
       ${linha('Despesas', '− ' + dinheiro(t.despesas))}
       ${linha('Custos fixos', '− ' + dinheiro(t.fixos))}
       ${linha('Lucro líquido', dinheiro(t.lucro), 'total')}
@@ -218,11 +218,11 @@ export function htmlMes({ ym, resumo, anterior, info, terminou, atual, progresso
       <h2>Seu dinheiro do mês</h2>
       ${linha('Faturamento', dinheiro(t.faturamento))}
       ${linha('Já usado: combustível e despesas', '− ' + dinheiro(t.combustivel + t.despesas))}
-      ${linha('Para guardar: moto e custos fixos', '− ' + dinheiro(t.manutencao + t.fixos))}
+      ${linha('Para guardar: manutenção e custos fixos', '− ' + dinheiro(t.manutencao + t.fixos))}
       ${linha('Livre para gastar', dinheiro(t.lucro), 'total')}
       ${
         temDias
-          ? `<p class="suave" style="margin-top:8px">Guardar de verdade: ${dinheiro(t.manutencao + t.fixos)} (${dinheiro(t.manutencao)} para a moto e ${dinheiro(t.fixos)} para os custos fixos). O combustível e as despesas já saíram do caixa durante o mês.</p>`
+          ? `<p class="suave" style="margin-top:8px">Guardar de verdade: ${dinheiro(t.manutencao + t.fixos)} (${dinheiro(t.manutencao)} para a manutenção e ${dinheiro(t.fixos)} para os custos fixos). O combustível e as despesas já saíram do caixa durante o mês.</p>`
           : ''
       }
     </section>

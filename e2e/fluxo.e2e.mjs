@@ -127,7 +127,7 @@ test('abrir o dia, lançar despesa, abastecer e fechar mostra os três cartões'
 
   await semViolacoes('resultado do dia');
   const texto = await pagina.innerText('#conteudo');
-  for (const t of ['Seu dinheiro do dia', 'Gastou no dia', 'Separar do dia', 'Total gasto', 'Lucro líquido', 'Livre para gastar', 'Separar: moto e custos fixos']) {
+  for (const t of ['Seu dinheiro do dia', 'Gastou no dia', 'Separar do dia', 'Total gasto', 'Lucro líquido', 'Livre para gastar', 'Separar: manutenção e custos fixos']) {
     assert.ok(texto.includes(t), `faltou "${t}" no resultado do dia`);
   }
   assert.match(texto, /Faturamento\s+R\$\s*180,00/);

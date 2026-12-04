@@ -89,7 +89,7 @@ export function calcularDia(dia, p) {
     fixos,
     gastos,
     lucro,
-    guardar: manutencao + fixos, // dinheiro que não se gasta hoje: peças da moto e custos fixos
+    guardar: manutencao + fixos, // dinheiro que não se gasta hoje: peças do veículo e custos fixos
     livre: lucro, // o que sobra para gastar
     ganhoPorKm: faturamento / km,
     lucroPorHora: dia.horas > 0 ? lucro / dia.horas : null,

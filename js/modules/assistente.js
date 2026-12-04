@@ -23,9 +23,9 @@ function passo(n, c) {
       return {
         titulo: 'Bem-vindo ao LucroNoKM',
         corpo: `
-        <p>Descubra quanto <b>sobra de verdade</b> em cada dia de trabalho, depois de combustível, moto e contas.</p>
+        <p>Descubra quanto <b>sobra de verdade</b> em cada dia de trabalho, depois de combustível, manutenção e contas.</p>
         <ol class="passos">
-          <li><b>Antes de sair:</b> abra o dia com o odômetro da moto.</li>
+          <li><b>Antes de sair:</b> abra o dia com o odômetro do veículo.</li>
           <li><b>Na bomba:</b> registre o abastecimento.</li>
           <li><b>No fim do dia:</b> informe o odômetro final e o que ganhou. O app mostra o lucro e quanto separar.</li>
         </ol>
@@ -126,7 +126,7 @@ function passo(n, c) {
         <section class="cartao interno">
           <div class="resumo"><span>Faturamento</span><b>${dinheiro(e.faturou)}</b></div>
           <div class="resumo"><span>Já saiu: combustível</span><b>− ${dinheiro(e.jaSaiu)}</b></div>
-          <div class="resumo"><span>Separar: moto e custos fixos</span><b>− ${dinheiro(e.separar)}</b></div>
+          <div class="resumo"><span>Separar: manutenção e custos fixos</span><b>− ${dinheiro(e.separar)}</b></div>
           <div class="resumo total"><span>Livre para gastar (lucro)</span><b>${dinheiro(e.lucro)}</b></div>
         </section>
         <p class="suave">${e.bateuMeta ? 'Esse dia bateria a sua meta.' : 'Esse dia ficaria abaixo da sua meta de ' + dinheiro(c.meta) + '.'} Todo dia você vai ver essa conta com os valores reais.</p>`,

@@ -43,7 +43,7 @@ export function htmlAno({ ano, resumo, limite, anoAtual, tipo = 'MEI' }) {
       <h2>Resumo do ano</h2>
       ${linha('Faturamento', dinheiro(t.faturamento), 'total')}
       ${linha('Combustível', '− ' + dinheiro(t.combustivel))}
-      ${linha('Manutenção da moto', '− ' + dinheiro(t.manutencao))}
+      ${linha('Manutenção do veículo', '− ' + dinheiro(t.manutencao))}
       ${linha('Despesas', '− ' + dinheiro(t.despesas))}
       ${linha('Custos fixos', '− ' + dinheiro(t.fixos))}
       ${linha('Total gasto', '− ' + dinheiro(t.gastos), 'total')}

@@ -115,7 +115,7 @@ test('semana: "guardar" usa os custos fixos previstos da semana inteira e avisa 
 test('mês: "Seu dinheiro do mês" separa o que já foi usado do que fica guardado (moto e custos fixos)', () => {
   const html = montar({ abastecimentos: [] });
   assert.match(html, /Já usado: combustível e despesas/);
-  assert.match(html, /Para guardar: moto e custos fixos/);
+  assert.match(html, /Para guardar: manutenção e custos fixos/);
   assert.match(html, /Guardar de verdade:/);
   assert.doesNotMatch(html, /Guardar \(combustível, moto, custos fixos e despesas\)/);
 });

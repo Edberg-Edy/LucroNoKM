@@ -53,8 +53,8 @@ export function htmlBoasVindas() {
       <h2 id="tituloBoasVindas">Bem-vindo ao LucroNoKM</h2>
       <p class="suave">Em poucos passos você vê quanto sobra de verdade em cada dia de trabalho:</p>
       <ol class="passos">
-        <li><b>Ajustes:</b> informe sua meta de lucro, o km por litro da moto, o preço do litro e seus custos fixos.</li>
-        <li><b>Ao sair para trabalhar:</b> abra o dia com o odômetro da moto.</li>
+        <li><b>Ajustes:</b> informe sua meta de lucro, o km por litro do veículo, o preço do litro e seus custos fixos.</li>
+        <li><b>Ao sair para trabalhar:</b> abra o dia com o odômetro do veículo.</li>
         <li><b>Ao abastecer:</b> registre o abastecimento no cartão que aparece no dia aberto.</li>
         <li><b>No fim do dia:</b> informe o odômetro final e quanto ganhou em cada plataforma. O app mostra o lucro e quanto guardar.</li>
       </ol>
