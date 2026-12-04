@@ -216,14 +216,7 @@ export function htmlMes({ ym, resumo, anterior, info, terminou, atual, progresso
       ${linha('Lucro líquido', dinheiro(t.lucro), 'total')}
     </section>
 
-    <section class="cartao">
-      <h2>Seu dinheiro do mês</h2>
-      ${linha('Faturamento', dinheiro(t.faturamento))}
-      ${linha('Para guardar e repor', '− ' + dinheiro(t.combustivel + t.despesas + t.manutencao + t.fixos))}
-      ${linha('Livre para gastar', dinheiro(t.lucro), 'total')}
-    </section>
-
-    ${temDias && fixos ? htmlFixos(fixos, t.lucro) : ''}
+    ${temDias && fixos && (fixos.situacao === 'falta' || fixos.situacao === 'sobra') ? htmlFixos(fixos, t.lucro) : ''} <!-- só aparece quando o mês fechou com diferença nos custos fixos -->
 
     ${htmlProgresso(progresso, t.mediaPorDia)}
     </div>

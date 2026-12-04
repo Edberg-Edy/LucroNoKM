@@ -52,10 +52,9 @@ test('custos fixos: mês terminado com poucos dias mostra o que ficou sem descon
   assert.match(html, /Lucro real do mês: R\$\s118,95/); // 300 de lucro - 181,05
 });
 
-test('custos fixos: mês em andamento só mostra o descontado até agora', () => {
+test('custos fixos: mês em andamento não mostra o cartão de custos fixos', () => {
   const html = montar({ abastecimentos: [], terminou: false });
-  assert.match(html, /Cada dia trabalhado desconta uma parte/);
-  assert.doesNotMatch(html, /sem desconto/);
+  assert.doesNotMatch(html, /Custos fixos do mês/);
 });
 
 test('a tela continua montando sem os blocos novos (compatível com quem chama sem eles)', () => {
@@ -112,8 +111,8 @@ test('semana: "guardar" usa os custos fixos previstos da semana inteira e avisa 
   assert.match(htmlGuardarSemana(t, null), /R\$\s358,00/); // 177,36 + 10 + 131,40 + 39,24
 });
 
-test('mês: "Seu dinheiro do mês" mostra o total para guardar e repor', () => {
+test('mês: sem o cartão "Seu dinheiro do mês" (o Resumo do mês já tem tudo)', () => {
   const html = montar({ abastecimentos: [] });
-  assert.match(html, /Para guardar e repor/);
-  assert.doesNotMatch(html, /Já usado|Guardar de verdade/);
+  assert.doesNotMatch(html, /Seu dinheiro do mês/);
+  assert.match(html, /Lucro líquido/);
 });
