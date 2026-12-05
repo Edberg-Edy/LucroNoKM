@@ -115,5 +115,19 @@ test('semana: "guardar" usa os custos fixos previstos da semana inteira e avisa 
 test('mês: sem o cartão "Seu dinheiro do mês" (o Resumo do mês já tem tudo)', () => {
   const html = montar({ abastecimentos: [] });
   assert.doesNotMatch(html, /Seu dinheiro do mês/);
-  assert.match(html, /Lucro líquido/);
+  assert.match(html, /ganhou de verdade/);
+});
+
+test('mês: "ganhou de verdade" mostra o lucro, o que ficou a cada R$ 100 e a média por dia', () => {
+  const html = montar({ abastecimentos: [] });
+  assert.match(html, /Em setembro você ganhou de verdade/);
+  assert.match(html, /A cada R\$ 100 faturados, <b>R\$ 50<\/b> ficaram com você/); // lucro 300 / faturamento 600
+  assert.match(html, /por dia trabalhado \(2 dias\)/);
+  assert.equal((html.match(/Lucro líquido/g) || []).length, 0);
+});
+
+test('mês sem dias não mostra o cartão "ganhou de verdade"', () => {
+  const resumo = resumoDoMes(dias, '2026-01');
+  const html = htmlMes({ ym: '2026-01', resumo, anterior: resumoDoMes(dias, '2025-12'), info: undefined, terminou: true, atual: '2026-10', progresso: null });
+  assert.doesNotMatch(html, /ganhou de verdade/);
 });

@@ -167,6 +167,27 @@ function htmlFixos(f, lucro) {
     </section>`;
 }
 
+// "Quanto você ganhou de verdade": o lucro do mês e o que ficou de cada R$ 100 faturados. Só texto, sem banco.
+export function htmlGanhoReal({ ym, t, anterior }) {
+  if (!(t.diasTrabalhados > 0)) return '';
+  const nome = nomeDoMes(ym).split(' de ')[0].toLowerCase();
+  const gasto = t.combustivel + t.manutencao + t.despesas + t.fixos;
+  const por100 = t.faturamento > 0 ? Math.round((t.lucro / t.faturamento) * 100) : null;
+  const v = variacao(t.lucro, anterior.totais.lucro);
+  const frases = [
+    `Você faturou <b>${dinheiro(t.faturamento)}</b>. Combustível, manutenção, despesas e custos fixos levaram <b>${dinheiro(gasto)}</b>.`,
+    por100 !== null && t.lucro > 0 ? `A cada R$ 100 faturados, <b>R$ ${por100}</b> ficaram com você.` : '',
+    t.mediaPorDia !== null ? `São <b>${dinheiro(t.mediaPorDia)}</b> por dia trabalhado (${t.diasTrabalhados} ${t.diasTrabalhados === 1 ? 'dia' : 'dias'}).` : '',
+    v !== null ? `Comparado ao mês anterior: ${v > 0 ? '+' : ''}${Math.round(v)}%.` : '',
+  ].filter(Boolean);
+  return `
+    <section class="cartao resultado ${t.lucro > 0 ? 'verde' : 'vermelho'} ganho-real">
+      <p class="resultado-titulo">Em ${nome} você ganhou de verdade</p>
+      <strong class="resultado-valor">${dinheiro(t.lucro)}</strong>
+      ${frases.map((f) => `<span>${f}</span>`).join('')}
+    </section>`;
+}
+
 export function htmlMes({ ym, resumo, anterior, info, terminou, atual, progresso, combustivel, fixos }) {
   const t = resumo.totais;
   const fechado = info?.fechado === true;
@@ -201,6 +222,8 @@ export function htmlMes({ ym, resumo, anterior, info, terminou, atual, progresso
       ${fechado ? '<p class="suave">🔒 Mês fechado</p>' : ''}
     </section>
 
+    ${htmlGanhoReal({ ym, t, anterior })}
+
     <section class="cartao">
       <h2>Resumo do mês</h2>
       ${linha('Faturamento', dinheiro(t.faturamento), 'total')}
@@ -208,7 +231,7 @@ export function htmlMes({ ym, resumo, anterior, info, terminou, atual, progresso
       ${linha('Manutenção do veículo', '− ' + dinheiro(t.manutencao))}
       ${linha('Despesas', '− ' + dinheiro(t.despesas))}
       ${linha('Custos fixos', '− ' + dinheiro(t.fixos))}
-      ${linha('Lucro líquido', dinheiro(t.lucro), 'total')}
+      ${temDias ? '' : linha('Lucro líquido', dinheiro(t.lucro), 'total')}
     </section>
 
     ${temDias && fixos && (fixos.situacao === 'falta' || fixos.situacao === 'sobra') ? htmlFixos(fixos, t.lucro) : ''} <!-- só aparece quando o mês fechou com diferença nos custos fixos -->
