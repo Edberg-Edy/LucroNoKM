@@ -90,7 +90,7 @@ function passo(n, c) {
           .join('')}
         <button type="button" class="botao secundario" data-acao="sugerir">Usar valores sugeridos (base: ${SUGESTOES[c.perfil || 'moto'].base})</button>
         <p class="suave">Os sugeridos são estimativas médias e só preenchem os campos vazios. Confira os preços na sua região.</p>
-        <p class="suave">Depois, na aba Histórico → Manutenção, lance a última troca de cada item para o app começar a avisar.</p>`,
+        <p class="suave">Depois, na aba Veículo → Manutenção, lance a última troca de cada item para o app começar a avisar.</p>`,
       };
     case 5:
       return {

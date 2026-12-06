@@ -1,4 +1,5 @@
 // Aba Histórico: visão da semana (gráficos, resumo, lista de dias com editar e excluir, limite do MEI no alerta do topo) e visão do mês (fechamento mensal).
+import { pedirVisaoDoVeiculo } from './veiculo.js';
 import { podeUsar, htmlBloqueado } from './planos.js';
 import { listarDiasFechadosDoAno, buscarDiaAberto, reabrirDia, excluirDia } from '../services/dias.js';
 import { carregarConfig } from '../services/dados.js';
@@ -31,7 +32,9 @@ const nomeDoDia = (data) => SEMANA[new Date(data + 'T12:00:00').getDay()];
 let aoVoltarDoNavegador = null;
 
 // "caixa" é o espaço da tela onde a aba aparece; "usuario" é quem está logado.
-export async function telaHistorico(caixa, usuario) {
+// opcoes.grupo: 'tempo' (Semana, Mês, Ano: padrão) ou 'veiculo' (Combustível e Manutenção, dentro da aba Veículo; o seletor fica na aba).
+export async function telaHistorico(caixa, usuario, opcoes = {}) {
+  const grupo = opcoes.grupo || 'tempo';
   caixa.innerHTML = '<p class="suave">Carregando histórico…</p>';
   if (aoVoltarDoNavegador) window.removeEventListener('popstate', aoVoltarDoNavegador);
   let verEmpilhado = false; // o detalhe aberto tem uma entrada própria no histórico do navegador
@@ -87,14 +90,7 @@ export async function telaHistorico(caixa, usuario) {
     aviso = 'Sem sinal: ainda não deu para carregar os dias deste ano. Os números abaixo podem estar incompletos.';
   }
   let confirmarExcluir = null; // id do dia que aguarda o segundo toque em ✕
-  let modo = 'semana'; // 'semana', 'mes', 'ano' ou 'combustivel'
-  try {
-    // O botão "Ver todos" da aba Hoje pede direto a visão de combustível
-    if (sessionStorage.getItem('lucronokm.historicoModo') === 'combustivel') modo = 'combustivel';
-    sessionStorage.removeItem('lucronokm.historicoModo');
-  } catch (e) {
-    // sem sessionStorage: abre na semana
-  }
+  let modo = grupo === 'veiculo' ? opcoes.modo || 'combustivel' : 'semana'; // 'semana', 'mes', 'ano', 'combustivel' ou 'manutencao'
   let apagandoMan = null; // troca de manutenção que aguarda o segundo toque em ✕
   let apagandoAb = null; // abastecimento que aguarda o segundo toque em ✕
   let anoTela = hojeISO().slice(0, 4); // ano que está na tela (visão do ano)
@@ -175,13 +171,18 @@ export async function telaHistorico(caixa, usuario) {
           .map((s) => (s.nivel === 'vencido' ? `${esc(s.item)}: passou ${Math.round(-s.faltam)} km da troca.` : `${esc(s.item)}: faltam ${Math.round(s.faltam)} km para a troca.`))
           .join(' ')} <button type="button" class="ghost" data-modo="manutencao">Ver manutenção</button></p>`
       : '';
-    const avisoHtml = '<h1 class="so-leitor">Histórico</h1>' + avisoMei + avisoManutencao + (aviso ? `<p class="aviso-topo" role="status">${esc(aviso)}</p>` : '') + avisoAberto;
-    const seletor = `<div class="modo" role="group" aria-label="Período">
+    const avisoSemSinal = aviso ? `<p class="aviso-topo" role="status">${esc(aviso)}</p>` : '';
+    const avisoHtml =
+      grupo === 'veiculo'
+        ? avisoSemSinal // na aba Veículo só importa o aviso de sinal; MEI, dia aberto e alerta de manutenção ficam no Histórico
+        : '<h1 class="so-leitor">Histórico</h1>' + avisoMei + avisoManutencao + avisoSemSinal + avisoAberto;
+    const seletor =
+      grupo === 'veiculo'
+        ? ''
+        : `<div class="modo" role="group" aria-label="Período">
       <button type="button" data-modo="semana" aria-pressed="${modo === 'semana'}">Semana</button>
       <button type="button" data-modo="mes" aria-pressed="${modo === 'mes'}">Mês</button>
       <button type="button" data-modo="ano" aria-pressed="${modo === 'ano'}">Ano</button>
-      <button type="button" data-modo="combustivel" aria-pressed="${modo === 'combustivel'}">Combustível</button>
-      <button type="button" data-modo="manutencao" aria-pressed="${modo === 'manutencao'}">Manutenção</button>
     </div>`;
 
     if (modo === 'ano' && !podeUsar('historicoAno')) {
@@ -580,6 +581,12 @@ export async function telaHistorico(caixa, usuario) {
     if (!botao || botao.disabled) return;
     aviso = '';
 
+    if (botao.dataset.modo === 'manutencao' && grupo === 'tempo') {
+      // "Ver manutenção" do alerta: a manutenção agora mora na aba Veículo
+      pedirVisaoDoVeiculo('manutencao');
+      location.hash = 'veiculo';
+      return;
+    }
     if (botao.dataset.modo) {
       return navegar(() => {
         modo = botao.dataset.modo;

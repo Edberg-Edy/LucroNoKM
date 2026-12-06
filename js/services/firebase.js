@@ -11,6 +11,10 @@ import {
   signInWithEmailAndPassword,
   sendPasswordResetEmail,
   sendEmailVerification,
+  deleteUser,
+  reauthenticateWithPopup,
+  reauthenticateWithCredential,
+  EmailAuthProvider,
 } from 'https://www.gstatic.com/firebasejs/12.19.0/firebase-auth.js';
 import {
   initializeFirestore,
@@ -50,6 +54,17 @@ export async function atualizarVerificacao() {
 }
 
 // Chama a função recebida agora e a cada vez que alguém entra ou sai.
+// Confirma de novo quem é (o Firebase exige para apagar a conta): com senha, ou pela janela do Google.
+export async function confirmarIdentidade(senha) {
+  const u = auth.currentUser;
+  if (u.providerData.some((p) => p.providerId === 'password')) {
+    return reauthenticateWithCredential(u, EmailAuthProvider.credential(u.email, senha));
+  }
+  return reauthenticateWithPopup(u, new GoogleAuthProvider());
+}
+// Apaga o login da pessoa. Chamar só depois de apagar os dados (as regras do banco exigem estar logado).
+export const apagarLogin = () => deleteUser(auth.currentUser);
+
 export const observarLogin = (aoMudar) => onAuthStateChanged(auth, aoMudar);
 
 // Resolve quando o servidor confirmou tudo que estava guardado no aparelho (alterações feitas sem sinal).

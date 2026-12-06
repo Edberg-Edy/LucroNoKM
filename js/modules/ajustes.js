@@ -5,6 +5,7 @@ import { listarTodosDias, listarDiasFechados, atualizarDiasEmLote, restaurarDias
 import { listarAbastecimentos, restaurarAbastecimentos } from '../services/abastecimentos.js';
 import { listarManutencoes, restaurarManutencoes } from '../services/manutencoes.js';
 import { listarViagens } from '../services/viagens.js';
+import { confirmarIdentidade, apagarLogin } from '../services/firebase.js';
 import { listarMeses, salvarMes } from '../services/meses.js';
 import { manutencaoPorKm, combustivelPorKm, fixoPorDia, parametrosDoDia, recalcularDiaFechado } from './calculos.js';
 import { mesDe } from './mes.js';
@@ -32,6 +33,7 @@ const campos = [
 
 // "caixa" é o espaço da tela onde os Ajustes aparecem; "usuario" é quem está logado.
 export async function telaAjustes(caixa, usuario) {
+  const temSenha = (usuario.providerData || []).some((p) => p.providerId === 'password'); // login por e-mail e senha pede a senha ao excluir a conta
   caixa.innerHTML = '<p class="suave">Carregando ajustes…</p>';
 
   let config;
@@ -294,6 +296,17 @@ export async function telaAjustes(caixa, usuario) {
           <button type="button" class="botao secundario" data-acao="cancelarApagar">Cancelar</button>
         </div>
         <p class="suave" id="statusApagar" role="status"></p>
+        <button type="button" class="botao secundario" data-acao="pedirExcluirConta">Excluir minha conta</button>
+        <div id="confirmarExcluirConta" hidden>
+          <p class="erro">Isso apaga para sempre todos os seus dados e também o seu login do LucroNoKM. Não tem volta. Baixe um backup antes, se quiser guardar.</p>
+          <label>Para confirmar, digite EXCLUIR
+            <input type="text" id="textoExcluirConta" autocomplete="off" autocapitalize="characters">
+          </label>
+          ${temSenha ? '<label>Sua senha<input type="password" id="senhaExcluirConta" autocomplete="current-password"></label>' : '<p class="suave">Vamos pedir para você confirmar com o Google.</p>'}
+          <button type="button" class="botao" data-acao="confirmarExcluirConta">Excluir conta agora</button>
+          <button type="button" class="botao secundario" data-acao="cancelarExcluirConta">Cancelar</button>
+        </div>
+        <p class="suave" id="statusExcluirConta" role="status"></p>
       </section>
 
       <section class="cartao">
@@ -356,6 +369,39 @@ export async function telaAjustes(caixa, usuario) {
         : `Seus dados foram apagados neste aparelho (${r.total} registros). Sem sinal: o servidor apaga quando a internet voltar.`;
     } catch (e) {
       aviso.textContent = 'Não foi possível apagar. Confira a internet e tente de novo.';
+    }
+  }
+
+  async function excluirConta() {
+    const aviso = caixa.querySelector('#statusExcluirConta');
+    if (caixa.querySelector('#textoExcluirConta').value.trim().toUpperCase() !== 'EXCLUIR') {
+      aviso.textContent = 'Digite EXCLUIR para confirmar.';
+      return;
+    }
+    aviso.textContent = 'Excluindo…';
+    try {
+      const campoSenha = caixa.querySelector('#senhaExcluirConta');
+      if (campoSenha && !campoSenha.value) {
+        aviso.textContent = 'Digite a sua senha para confirmar.';
+        return;
+      }
+      await confirmarIdentidade(campoSenha ? campoSenha.value : '');
+    } catch (e) {
+      aviso.textContent = e && (e.code === 'auth/wrong-password' || e.code === 'auth/invalid-credential')
+        ? 'Senha incorreta.'
+        : 'Não foi possível confirmar quem você é. Nada foi apagado.';
+      return;
+    }
+    try {
+      await apagarTodosOsDados(usuario.uid);
+      await apagarLogin();
+      try {
+        Object.keys(localStorage).filter((k) => k.startsWith('lucronokm')).forEach((k) => localStorage.removeItem(k));
+      } catch (e) {
+        // sem localStorage: nada a limpar
+      }
+    } catch (e) {
+      aviso.textContent = 'Não foi possível excluir tudo. Confira a internet e tente de novo.';
     }
   }
 
@@ -571,6 +617,15 @@ export async function telaAjustes(caixa, usuario) {
     const botao = evento.target.closest('[data-acao]');
     if (!botao) return;
 
+    if (botao.dataset.acao === 'pedirExcluirConta') {
+      caixa.querySelector('#confirmarExcluirConta').hidden = false;
+      return;
+    }
+    if (botao.dataset.acao === 'cancelarExcluirConta') {
+      caixa.querySelector('#confirmarExcluirConta').hidden = true;
+      return;
+    }
+    if (botao.dataset.acao === 'confirmarExcluirConta') return excluirConta();
     if (botao.dataset.acao === 'pedirApagar') {
       caixa.querySelector('#confirmarApagar').hidden = false;
       caixa.querySelector('#textoApagar').focus();

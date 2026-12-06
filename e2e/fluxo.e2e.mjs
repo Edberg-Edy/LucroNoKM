@@ -145,7 +145,9 @@ test('o histórico mostra a meta da semana e o abastecimento do mês', async () 
     await semViolacoes(`histórico (${modo})`);
   }
 
-  await pagina.click('[data-modo="combustivel"]');
+  await pagina.click('#abas [data-aba="veiculo"]');
+  await pagina.waitForSelector('[data-modo="combustivel"][aria-pressed="true"]');
+  await semViolacoes('veículo (combustível)');
   await pagina.waitForSelector('text=Abastecimentos do mês');
   const texto = await pagina.innerText('#conteudo');
   assert.ok(texto.includes('1040 km'));
@@ -243,7 +245,7 @@ test('texto malicioso nos campos livres nunca vira HTML nem executa script', asy
     await pagina.waitForSelector('text=Seu dinheiro do dia');
     await pagina.click('[data-acao="voltar"]');
   }
-  for (const modo of ['mes', 'ano', 'combustivel']) {
+  for (const modo of ['mes', 'ano']) {
     await pagina.click(`[data-modo="${modo}"]`);
     await pagina.waitForSelector(`[data-modo="${modo}"][aria-pressed="true"]`);
   }
@@ -329,7 +331,7 @@ test('aba Manutenção: lança uma troca, mostra a próxima e avisa quando está
     const config = window.__dadosFalsos.get('users/u-e2e/config/main');
     Object.assign(config.manutencao[0], { preco: 50, duracaoKm: 1000 });
   });
-  await pagina.evaluate(() => { location.hash = 'historico'; });
+  await pagina.evaluate(() => { location.hash = 'veiculo'; });
   await pagina.waitForSelector('[data-modo="manutencao"]');
   await pagina.click('[data-modo="manutencao"]');
   await pagina.waitForSelector('[data-acao="lancarManutencao"]');
@@ -351,4 +353,18 @@ test('Ajustes: "Ver o passo a passo de novo" reabre o assistente, mesmo com dias
   await pagina.waitForSelector('text=Bem-vindo ao LucroNoKM');
   await pagina.click('[data-acao="dispensarBoasVindas"]'); // pular
   assert.equal(await pagina.locator('text=Bem-vindo ao LucroNoKM').count(), 0);
+});
+
+test('Ajustes: excluir a conta pede EXCLUIR e apaga os dados', async () => {
+  await pagina.evaluate(() => {
+    window.__dadosFalsos.set('users/u-e2e/dias/2026-12-01', { data: '2026-12-01' });
+    location.hash = 'ajustes';
+  });
+  await pagina.waitForSelector('[data-acao="pedirExcluirConta"]');
+  await pagina.click('[data-acao="pedirExcluirConta"]');
+  await pagina.click('[data-acao="confirmarExcluirConta"]');
+  await pagina.waitForSelector('text=Digite EXCLUIR para confirmar.');
+  await pagina.fill('#textoExcluirConta', 'excluir');
+  await pagina.click('[data-acao="confirmarExcluirConta"]');
+  await pagina.waitForFunction(() => ![...window.__dadosFalsos.keys()].some((c) => /\/dias\//.test(c)));
 });

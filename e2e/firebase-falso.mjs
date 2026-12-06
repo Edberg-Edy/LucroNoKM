@@ -4,7 +4,7 @@ export const modulos = {
   'firebase-app.js': `export const initializeApp = () => ({});`,
 
   'firebase-auth.js': `
-    export const getAuth = () => ({});
+    export const getAuth = () => ({ currentUser: { uid: 'u-e2e', email: 'e2e@teste.com', providerData: [{ providerId: 'google.com' }] } });
     export class GoogleAuthProvider {}
     export const signInWithPopup = async () => ({});
     export const signOut = async () => {};
@@ -12,6 +12,10 @@ export const modulos = {
     export const signInWithEmailAndPassword = async () => ({ user: {} });
     export const sendPasswordResetEmail = async () => {};
     export const sendEmailVerification = async () => {};
+    export const deleteUser = async () => {};
+    export const reauthenticateWithPopup = async () => ({});
+    export const reauthenticateWithCredential = async () => ({});
+    export class EmailAuthProvider { static credential() { return {}; } }
     export const onAuthStateChanged = (auth, aoMudar) => {
       setTimeout(() => aoMudar({ uid: 'u-e2e', email: 'e2e@teste.com', displayName: 'Teste E2E' }), 0);
       return () => {};

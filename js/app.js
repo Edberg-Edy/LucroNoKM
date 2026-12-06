@@ -10,6 +10,7 @@ import { telaAjustes } from './modules/ajustes.js';
 import { instalarCapturaDeErros } from './modules/erros.js';
 import { verificarConvite, conviteConhecido } from './services/acesso.js';
 import { telaViagem } from './modules/telaViagem.js';
+import { telaVeiculo, pedirVisaoDoVeiculo } from './modules/veiculo.js';
 import { telaComoCalculamos } from './modules/comoCalculamos.js';
 import { telaSemAcesso } from './modules/semAcesso.js';
 
@@ -17,7 +18,7 @@ import { telaSemAcesso } from './modules/semAcesso.js';
 const abas = [
   { id: 'hoje', nome: 'Hoje', icone: '🏍️', texto: 'Aqui você vai abrir e fechar o dia.' },
   { id: 'historico', nome: 'Histórico', icone: '📊', texto: 'Aqui ficarão os gráficos de lucro e de gastos.' },
-  { id: 'viagem', nome: 'Viagem', icone: '🧭', texto: '' },
+  { id: 'veiculo', nome: 'Veículo', icone: '🛠️', texto: '' },
   { id: 'ajustes', nome: 'Ajustes', icone: '⚙️', texto: 'Aqui ficarão a meta, o km por litro e os custos.' },
 ];
 
@@ -33,7 +34,11 @@ let carregando = true; // true até o Firebase responder se já existe alguém l
 
 // A aba atual fica na URL (#hoje, #historico, #ajustes), então recarregar a página não perde o lugar.
 function abaAtual() {
-  const id = location.hash.replace('#', '');
+  let id = location.hash.replace('#', '');
+  if (id === 'viagem') {
+    pedirVisaoDoVeiculo('viagem'); // link antigo (#viagem) abre a aba Veículo na visão Viagem
+    id = 'veiculo';
+  }
   return abas.find((a) => a.id === id) || abas[0];
 }
 
@@ -128,8 +133,8 @@ function desenhar() {
     telaAjustes(document.getElementById('conteudo'), usuario);
     document.getElementById('email').textContent = usuario.email; // textContent evita problemas com caracteres especiais
     document.getElementById('sair').addEventListener('click', () => sair());
-  } else if (atual.id === 'viagem') {
-    telaViagem(tela, { usuario });
+  } else if (atual.id === 'veiculo') {
+    telaVeiculo(tela, usuario);
   } else if (atual.id === 'hoje') {
     tela.innerHTML = '<div id="conteudo"></div>';
     telaHoje(document.getElementById('conteudo'), usuario);

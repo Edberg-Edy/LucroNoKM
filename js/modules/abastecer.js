@@ -1,5 +1,6 @@
 // Card "Abastecimento" da aba Hoje: registro feito na bomba (odômetro, litros e tanque completo) e lista dos últimos.
 // Cada abastecimento é um registro próprio: não depende do dia de trabalho nem do horário em que aconteceu.
+import { pedirVisaoDoVeiculo } from './veiculo.js';
 import { listarAbastecimentos, novoAbastecimento, atualizarAbastecimento, excluirAbastecimento } from '../services/abastecimentos.js';
 import { ultimosDias, buscarDiaAberto } from '../services/dias.js';
 import { mesEstaFechado } from '../services/meses.js';
@@ -224,12 +225,8 @@ export async function telaAbastecer(caixa, usuario, opcoes = {}) {
     if (!botao || botao.disabled) return;
     if (botao.dataset.acao === 'registrar') return registrar();
     if (botao.dataset.acao === 'verTodos') {
-      try {
-        sessionStorage.setItem('lucronokm.historicoModo', 'combustivel');
-      } catch (e) {
-        // sem sessionStorage: abre o histórico na semana
-      }
-      location.hash = 'historico';
+      pedirVisaoDoVeiculo('combustivel');
+      location.hash = 'veiculo';
       return;
     }
     if (botao.dataset.acao === 'cancelarEdicao') {

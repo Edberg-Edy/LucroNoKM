@@ -76,6 +76,7 @@ Atualizado a cada etapa fechada. Contexto completo em [README.md](README.md) e [
 | 71 | Termos de uso (termos.html) e política de privacidade atualizada (e-mail/senha, viagens, manutenção, planos pagos futuros); links na entrada e nos Ajustes; backup inclui as viagens (só exportar, ainda não restaura). |
 | 72 | Excluir minha conta nos Ajustes (digitar EXCLUIR, confirma senha ou Google, apaga dados e login). |
 | 73 | Mês com cartão "Em {mês} você ganhou de verdade" (lucro, quanto ficou a cada R$ 100, média por dia, comparação); verde do tema claro mais escuro (contraste). |
+| 74 | Nova aba "Veículo" (Combustível, Manutenção e Viagem); Histórico fica só com Semana, Mês e Ano. Só reorganiza as telas: dados e contas iguais. |
 | 28 | Acessibilidade (axe no teste de navegador, zero problemas em todas as telas, foco ao trocar de aba), boas-vindas no primeiro acesso, política de privacidade e "Apagar todos os meus dados" | ✅ v0.28 |
 | 27 | Histórico carrega por ano (escala para anos de uso); regras do Firestore validam tipos e só liberam as 4 coleções do app, com teste no emulador (CI) | ✅ v0.27 |
 | 26 | Robustez: teste de navegador (Playwright com Firebase de mentira), lint, guarda da versão do cache, diagnóstico de erros em Ajustes e lembrete de backup a cada 30 dias | ✅ v0.26 |
