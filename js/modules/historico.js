@@ -617,12 +617,8 @@ export async function telaHistorico(caixa, usuario, opcoes = {}) {
       return;
     }
     if (botao.dataset.abEditar) {
-      try {
-        sessionStorage.setItem('lucronokm.editarAbastecimento', botao.dataset.abEditar);
-      } catch (e) {
-        // sem sessionStorage: abre a aba Hoje sem o formulário preenchido
-      }
-      location.hash = 'hoje';
+      // O formulário de abastecer fica na aba Veículo: a própria aba refaz a visão com o formulário preenchido
+      caixa.dispatchEvent(new CustomEvent('lucronokm:editarAbastecimento', { bubbles: true, detail: botao.dataset.abEditar }));
       return;
     }
     if (botao.dataset.abExcluir) return excluirAb(botao.dataset.abExcluir);

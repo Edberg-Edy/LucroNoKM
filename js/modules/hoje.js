@@ -8,7 +8,6 @@ import { mesEstaFechado, listarMeses } from '../services/meses.js';
 import { calcularDia, parametrosDoDia, lerHoras } from './calculos.js';
 import { htmlResultado } from './resultado.js';
 import { listarAbastecimentos } from '../services/abastecimentos.js';
-import { telaAbastecer } from './abastecer.js';
 import { odometroSugerido, conferirOdometroInicial } from './sugestoes.js';
 import { lembreteDAS, lembreteBackup } from './lembretes.js';
 import { ultimoBackup } from './backup.js';
@@ -20,7 +19,7 @@ let categorias = ['Comida', 'Manutenção', 'Estacionamento', 'Multa', 'Outros']
 const KM_ALERTA = 400; // acima disso o app pergunta se o odômetro está certo (pega erro de digitação)
 
 // "raiz" é o espaço da tela onde a aba aparece; "usuario" é quem está logado.
-// A aba tem três partes: avisos (DAS), o dia (abrir, despesas, fechar) e o abastecimento (registro feito na bomba).
+// A aba tem três partes: avisos (DAS), o dia (abrir, despesas, fechar) e o resultado. O abastecimento fica na aba Veículo.
 export async function telaHoje(raiz, usuario) {
   raiz.innerHTML = '<div id="hojeAvisos"></div><div id="hojeDia"></div>';
   const caixa = raiz.querySelector('#hojeDia');
@@ -68,16 +67,6 @@ export async function telaHoje(raiz, usuario) {
   let confirmarOdometroInicial = null; // odômetro inicial que o usuário já confirmou, mesmo com salto grande
   let resultado = null; // dia recém-fechado, mostrado até o usuário tocar em "Lançar outro dia"
 
-  // Card de abastecimento: fica dentro do dia aberto (abaixo das despesas), na data do dia. Sem dia aberto, aparece
-  // abaixo de "Abrir o dia", com campo de data, para lançar um abastecimento avulso. Carrega por conta própria, sem atrasar o dia.
-  const noAbastecer = document.createElement('div');
-  const posicionarAbastecer = () => {
-    const lugar = caixa.querySelector('#lugarAbastecer');
-    const mostrar = lugar && (!resultado || noAbastecer.dataset.editando === '1');
-    if (mostrar) lugar.appendChild(noAbastecer);
-    else noAbastecer.remove();
-  };
-  telaAbastecer(noAbastecer, usuario, { data: () => (dia ? dia.data : undefined), aoMudar: posicionarAbastecer });
   // Um dia que já tem odômetro final foi fechado antes: estamos editando.
   const emEdicao = () => dia && dia.odometroFinal !== undefined;
 
@@ -148,7 +137,6 @@ export async function telaHoje(raiz, usuario) {
     else if (resultado) desenharResultado();
     else if (dia) desenharDiaAberto();
     else desenharAbrir();
-    posicionarAbastecer();
   }
 
   function desenharAbrir() {
@@ -174,9 +162,6 @@ export async function telaHoje(raiz, usuario) {
         <button type="button" class="botao" data-acao="abrir">Abrir o dia</button>
         <p class="suave" style="margin-top:12px">Esqueceu de lançar um dia? Troque a data acima.</p>
       </section>
-      </div>
-      <div class="col b">
-      <div id="lugarAbastecer"></div>
       </div>
       </div>`;
   }
@@ -234,7 +219,6 @@ export async function telaHoje(raiz, usuario) {
           .join('')}
         <div class="resumo total"><span>Total de despesas</span><b>${dinheiro(total)}</b></div>
       </section>
-      <div id="lugarAbastecer"></div>
       </div>
 
       <div class="col b">

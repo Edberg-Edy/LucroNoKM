@@ -2,6 +2,7 @@
 // Só organiza a tela: cada visão usa as mesmas telas e os mesmos dados de antes.
 import { telaHistorico } from './historico.js';
 import { telaViagem } from './telaViagem.js';
+import { telaAbastecer } from './abastecer.js';
 
 const VISOES = [
   ['combustivel', 'Combustível'],
@@ -42,10 +43,34 @@ export function telaVeiculo(tela, usuario) {
     // Cada visão ganha um espaço novo: se a anterior ainda estiver carregando, o que ela terminar de desenhar vai para um espaço que já saiu da tela
     const conteudo = document.createElement('div');
     conteudo.id = 'conteudo';
-    area.replaceChildren(conteudo);
+    const partes = [conteudo];
+    // Combustível: o formulário de abastecer fica no topo, e a lista do mês logo abaixo
+    let lugarAbastecer = null;
+    if (visao === 'combustivel') {
+      lugarAbastecer = document.createElement('div');
+      lugarAbastecer.id = 'lugarAbastecer';
+      partes.unshift(lugarAbastecer);
+    }
+    area.replaceChildren(...partes);
     if (visao === 'viagem') telaViagem(conteudo, { usuario });
-    else telaHistorico(conteudo, usuario, { grupo: 'veiculo', modo: visao });
+    else {
+      const lista = () => telaHistorico(conteudo, usuario, { grupo: 'veiculo', modo: visao });
+      if (lugarAbastecer) telaAbastecer(lugarAbastecer, usuario, { semLista: true, aoGravar: lista });
+      lista();
+    }
   }
+
+  // O botão Editar da lista pede o formulário já preenchido: refaz a visão (o formulário lê o pedido ao abrir)
+  tela.addEventListener('lucronokm:editarAbastecimento', (evento) => {
+    try {
+      sessionStorage.setItem('lucronokm.editarAbastecimento', evento.detail);
+    } catch (e) {
+      return;
+    }
+    visao = 'combustivel';
+    desenhar();
+    window.scrollTo(0, 0);
+  });
 
   seletor.addEventListener('click', (evento) => {
     const botao = evento.target.closest('button[data-modo]');

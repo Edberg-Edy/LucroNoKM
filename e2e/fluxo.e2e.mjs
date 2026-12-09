@@ -109,13 +109,18 @@ test('abrir o dia, lançar despesa, abastecer e fechar mostra os três cartões'
 
   await semViolacoes('dia aberto');
 
-  // abastecimento dentro do dia aberto, sem campo de data
-  assert.equal(await pagina.locator('#lugarAbastecer [data-f="data"]').count(), 0);
+  // o abastecimento não aparece na aba Hoje: fica em Veículo > Combustível
+  assert.equal(await pagina.locator('#lugarAbastecer').count(), 0);
+  await pagina.click('#abas [data-aba="veiculo"]');
+  await pagina.waitForSelector('#lugarAbastecer [data-acao="registrar"]');
   await pagina.fill('#lugarAbastecer [data-f="odometro"]', '1040');
   await pagina.fill('#lugarAbastecer [data-f="litros"]', '5');
   await pagina.check('#lugarAbastecer [data-f="cheio"]');
   await pagina.click('#lugarAbastecer [data-acao="registrar"]');
   await pagina.waitForSelector('text=Abastecimento registrado');
+  await pagina.waitForSelector('text=Abastecimentos do mês');
+  await pagina.click('#abas [data-aba="hoje"]');
+  await pagina.waitForSelector('[data-f="odometroFinal"]');
 
   // fechar o dia
   await pagina.fill('[data-f="odometroFinal"]', '1100');
@@ -288,6 +293,8 @@ test('toque duplo não cria dois dias abertos nem dois abastecimentos', async ()
   await pagina.waitForSelector('text=Dia aberto');
   assert.equal(await contar('/dias/', 'aberto', true), 1, 'dois dias abertos foram criados');
 
+  await pagina.click('#abas [data-aba="veiculo"]');
+  await pagina.waitForSelector('#lugarAbastecer [data-acao="registrar"]');
   await pagina.fill('#lugarAbastecer [data-f="odometro"]', '2040');
   await pagina.fill('#lugarAbastecer [data-f="litros"]', '4');
   await pagina.dblclick('#lugarAbastecer [data-acao="registrar"]');
@@ -296,7 +303,7 @@ test('toque duplo não cria dois dias abertos nem dois abastecimentos', async ()
   assert.deepEqual(erros, []);
 });
 
-test('toque na barra da semana abre o dia com Editar; abastecimento sem dia aberto', async () => {
+test('toque na barra da semana abre o dia com Editar; abastecimento sem dia aberto (em Veículo)', async () => {
   // dados de mentira vivem na página: semeia um dia fechado de hoje a partir de um dia real salvo em regras/
   const reais = JSON.parse(await readFile(join(raiz, 'regras/documentos-reais.json'), 'utf8'));
   const modelo = reais.find(([c, d]) => c.includes('/dias/') && d.aberto === false)[1];
@@ -317,6 +324,8 @@ test('toque na barra da semana abre o dia com Editar; abastecimento sem dia aber
 
   await pagina.click('#abas [data-aba="hoje"]');
   await pagina.waitForSelector('[data-acao="abrir"]');
+  assert.equal(await pagina.locator('#lugarAbastecer').count(), 0);
+  await pagina.click('#abas [data-aba="veiculo"]');
   await pagina.waitForSelector('#lugarAbastecer [data-acao="registrar"]');
   await pagina.fill('#lugarAbastecer [data-f="odometro"]', '3000');
   await pagina.fill('#lugarAbastecer [data-f="litros"]', '3');

@@ -1,4 +1,4 @@
-// Card "Abastecimento" da aba Hoje: registro feito na bomba (odômetro, litros e tanque completo) e lista dos últimos.
+// Card "Abastecimento" da aba Veículo (visão Combustível): registro feito na bomba (odômetro, litros e tanque completo) e lista dos últimos.
 // Cada abastecimento é um registro próprio: não depende do dia de trabalho nem do horário em que aconteceu.
 import { pedirVisaoDoVeiculo } from './veiculo.js';
 import { listarAbastecimentos, novoAbastecimento, atualizarAbastecimento, excluirAbastecimento } from '../services/abastecimentos.js';
@@ -27,10 +27,10 @@ const guardarCheio = (cheio) => {
 const MOSTRAR = 1; // aqui aparece só o último; a lista completa fica no Histórico > Combustível
 
 // "caixa" é o espaço da tela onde o card aparece; "usuario" é quem está logado.
-// opcoes.data = função que devolve a data do dia aberto: com ela o card não pede data (vale a do dia).
-// opcoes.aoMudar = chamada quando o card entra ou sai do modo de edição (a aba Hoje decide onde ele aparece).
+// opcoes.semLista = não mostra o "Último abastecimento" nem o botão "Ver todos" (a tela já traz a lista completa logo abaixo).
+// opcoes.aoGravar = chamada depois de registrar, editar ou excluir (a tela refaz a lista e os números do mês).
 export async function telaAbastecer(caixa, usuario, opcoes = {}) {
-  const dataNova = () => (opcoes.data && opcoes.data()) || hojeISO();
+  const dataNova = () => hojeISO();
   caixa.innerHTML = '<section class="cartao"><h2>Abastecimento</h2><p class="suave">Carregando…</p></section>';
 
   let lista;
@@ -75,13 +75,9 @@ export async function telaAbastecer(caixa, usuario, opcoes = {}) {
     caixa.innerHTML = `
       <section class="cartao">
         <h2>${editandoId ? 'Editar abastecimento' : 'Abastecimento'}</h2>
-        ${
-          editandoId || !opcoes.data
-            ? `<label>Data
+        <label>Data
           <input type="date" data-f="data" value="${esc(rascunho.data)}" max="${hojeISO()}">
-        </label>`
-            : ''
-        }
+        </label>
         <label>Odômetro agora (km)
           <input type="text" inputmode="decimal" data-f="odometro" value="${esc(rascunho.odometro)}" placeholder="${ultimo ? 'Último conhecido: ' + ultimo : 'Ex.: 1850'}">
         </label>
@@ -93,11 +89,9 @@ export async function telaAbastecer(caixa, usuario, opcoes = {}) {
         <p class="${mensagemErro ? 'erro' : 'suave'}" id="erroAb" role="alert">${esc(mensagem)}</p>
         <button type="button" class="botao" data-acao="registrar">${editandoId ? 'Salvar alterações' : 'Registrar abastecimento'}</button>
         ${editandoId ? '<button type="button" class="botao secundario" data-acao="cancelarEdicao">Cancelar</button>' : ''}
-        ${recentesDaLista.length ? `<h2>Último abastecimento</h2>${recentesDaLista.map(linhaDaLista).join('')}` : ''}
-        ${lista.length ? '<button type="button" class="botao secundario" data-acao="verTodos">Ver todos os abastecimentos</button>' : ''}
+        ${!opcoes.semLista && recentesDaLista.length ? `<h2>Último abastecimento</h2>${recentesDaLista.map(linhaDaLista).join('')}` : ''}
+        ${!opcoes.semLista && lista.length ? '<button type="button" class="botao secundario" data-acao="verTodos">Ver todos os abastecimentos</button>' : ''}
       </section>`;
-    caixa.dataset.editando = editandoId ? '1' : '';
-    if (opcoes.aoMudar) opcoes.aoMudar();
   }
 
   // Um envio por vez: toque duplo (ou sem sinal, quando o envio demora) criaria o mesmo abastecimento duas vezes
@@ -122,7 +116,6 @@ export async function telaAbastecer(caixa, usuario, opcoes = {}) {
   const TEXTO_TRAVADO = 'Este mês está fechado. Reabra o mês no Histórico para mudar os abastecimentos dele.';
 
   async function registrarAgora() {
-    if (!editandoId) rascunho.data = dataNova(); // abastecimento novo vale na data do dia aberto
     const conferido = validarAbastecimento(rascunho, lista, { hoje: hojeISO(), editandoId, dias: recentes });
     if (!conferido.ok) {
       mensagem = conferido.erro;
@@ -161,6 +154,7 @@ export async function telaAbastecer(caixa, usuario, opcoes = {}) {
       mensagemErro = true;
     }
     desenhar();
+    if (!mensagemErro && opcoes.aoGravar) opcoes.aoGravar();
   }
 
   async function excluir(id) {
@@ -197,6 +191,7 @@ export async function telaAbastecer(caixa, usuario, opcoes = {}) {
     }
     confirmarExcluir = null;
     desenhar();
+    if (!mensagemErro && opcoes.aoGravar) opcoes.aoGravar();
   }
 
   function editar(id) {
