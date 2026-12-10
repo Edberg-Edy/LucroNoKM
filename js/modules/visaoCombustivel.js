@@ -57,6 +57,6 @@ export function htmlCombustivelMes({ ym, atual, lista, fechado, precoLitro, apag
     <section class="cartao compacto">
       <h2>Abastecimentos do mês</h2>
       ${itens}
-      <p class="suave" style="margin-top:8px">Para registrar um novo, use a aba Hoje.</p>
+      <p class="suave" style="margin-top:8px">Para registrar um novo, use o formulário acima.</p>
     </section>`;
 }

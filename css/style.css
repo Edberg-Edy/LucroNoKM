@@ -840,6 +840,9 @@ a {
 /* Combustível do histórico: cartões mais enxutos no computador */
 @media (min-width: 900px) {
   .compacto { max-width: 560px; margin-left: auto; margin-right: auto; }
+  /* Aba Veículo: seletor e formulário de abastecer na mesma largura e centralizados com os cartões abaixo */
+  #veiculoSeletor .modo,
+  #lugarAbastecer { max-width: 560px; margin-left: auto; margin-right: auto; }
 }
 
 /* Manutenção: um bloco por item */

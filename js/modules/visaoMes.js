@@ -120,7 +120,7 @@ function htmlCombustivel(c) {
     return `
     <section class="cartao">
       <h2>Combustível</h2>
-      <p class="suave">Nenhum abastecimento lançado neste mês. Registre na aba Hoje (card Abastecimento), na bomba, para comparar o gasto abastecido com o estimado.</p>
+      <p class="suave">Nenhum abastecimento lançado neste mês. Registre em Veículo > Combustível, na bomba, para comparar o gasto abastecido com o estimado.</p>
     </section>`;
   }
 

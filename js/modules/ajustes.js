@@ -102,7 +102,7 @@ export async function telaAjustes(caixa, usuario) {
         `Nos Ajustes: ${kmL(config.kmPorLitro)} km/l. Para uma medida exata, marque "Completei o tanque" em dois abastecimentos.`;
     } else if (!consumo) {
       texto.textContent =
-        'Ainda não dá para medir. Registre os abastecimentos na aba Hoje (odômetro e litros) e o app calcula o km/l real do seu veículo.';
+        'Ainda não dá para medir. Registre os abastecimentos em Veículo > Combustível (odômetro e litros) e o app calcula o km/l real do seu veículo.';
     } else {
       const real = Math.round(consumo.kmPorLitro * 10) / 10;
       const atual = config.kmPorLitro;
