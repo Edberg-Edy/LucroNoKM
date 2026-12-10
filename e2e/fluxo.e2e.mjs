@@ -98,9 +98,23 @@ test('abrir o dia, lançar despesa, abastecer e fechar mostra os três cartões'
   assert.ok((await pagina.innerText('#conteudo')).includes('Livre para gastar'));
   await pagina.click('[data-acao="dispensarBoasVindas"]');
   assert.equal(await pagina.locator('text=Bem-vindo ao LucroNoKM').count(), 0);
+  const caixaAbrir = await pagina.locator('section.estreito').boundingBox();
+  const larguraTela = await pagina.evaluate(() => document.documentElement.clientWidth);
+  assert.ok(Math.abs(caixaAbrir.x + caixaAbrir.width / 2 - larguraTela / 2) < 4, 'o cartão "Abrir o dia" deve ficar centralizado');
   await pagina.fill('#odometro', '1000');
   await pagina.click('[data-acao="abrir"]');
   await pagina.waitForSelector('text=Dia aberto');
+
+  // categorias de despesa editadas no próprio cartão
+  await pagina.click('[data-acao="editarCategorias"]');
+  await pagina.fill('#novaCategoria', 'Lavagem');
+  await pagina.click('[data-acao="addCategoria"]');
+  await pagina.waitForSelector('.chip.edita:has-text("Lavagem")');
+  await semViolacoes('categorias em edição');
+  await pagina.click('.chip.edita:has-text("Lavagem") [data-cat-remover]');
+  await pagina.waitForFunction(() => !document.body.innerText.includes('Lavagem'));
+  await pagina.click('[data-acao="fimCategorias"]');
+  await pagina.waitForSelector('[data-categoria="Comida"]');
 
   // despesa
   await pagina.fill('#valor', '12,50');

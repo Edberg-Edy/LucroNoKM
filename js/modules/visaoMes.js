@@ -167,24 +167,14 @@ function htmlFixos(f, lucro) {
     </section>`;
 }
 
-// "Quanto você ganhou de verdade": o lucro do mês e o que ficou de cada R$ 100 faturados. Só texto, sem banco.
-export function htmlGanhoReal({ ym, t, anterior }) {
+// "Em {mês} você lucrou": o lucro do mês em destaque. Os detalhes ficam nos cartões abaixo.
+export function htmlGanhoReal({ ym, t }) {
   if (!(t.diasTrabalhados > 0)) return '';
   const nome = nomeDoMes(ym).split(' de ')[0].toLowerCase();
-  const gasto = t.combustivel + t.manutencao + t.despesas + t.fixos;
-  const por100 = t.faturamento > 0 ? Math.round((t.lucro / t.faturamento) * 100) : null;
-  const v = variacao(t.lucro, anterior.totais.lucro);
-  const frases = [
-    `Você faturou <b>${dinheiro(t.faturamento)}</b>. Combustível, manutenção, despesas e custos fixos levaram <b>${dinheiro(gasto)}</b>.`,
-    por100 !== null && t.lucro > 0 ? `A cada R$ 100 faturados, <b>R$ ${por100}</b> ficaram com você.` : '',
-    t.mediaPorDia !== null ? `São <b>${dinheiro(t.mediaPorDia)}</b> por dia trabalhado (${t.diasTrabalhados} ${t.diasTrabalhados === 1 ? 'dia' : 'dias'}).` : '',
-    v !== null ? `Comparado ao mês anterior: ${v > 0 ? '+' : ''}${Math.round(v)}%.` : '',
-  ].filter(Boolean);
   return `
     <section class="cartao resultado ${t.lucro > 0 ? 'verde' : 'vermelho'} ganho-real">
-      <p class="resultado-titulo">Em ${nome} você ganhou de verdade</p>
+      <p class="resultado-titulo">Em ${nome} você lucrou</p>
       <strong class="resultado-valor">${dinheiro(t.lucro)}</strong>
-      ${frases.map((f) => `<span>${f}</span>`).join('')}
     </section>`;
 }
 
@@ -222,7 +212,7 @@ export function htmlMes({ ym, resumo, anterior, info, terminou, atual, progresso
       ${fechado ? '<p class="suave">🔒 Mês fechado</p>' : ''}
     </section>
 
-    ${htmlGanhoReal({ ym, t, anterior })}
+    ${htmlGanhoReal({ ym, t })}
 
     <section class="cartao">
       <h2>Resumo do mês</h2>

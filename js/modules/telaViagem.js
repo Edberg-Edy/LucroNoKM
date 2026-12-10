@@ -119,11 +119,19 @@ async function minhaViagem(caixa, usuario, aoSaberConsumo) {
       const r = resumoViagem(aberta);
       const lanc = aberta.lancamentos || [];
       html = `<section class="cartao compacto viagem">
-        <h2>${esc(aberta.destino || 'Viagem em andamento')}</h2>
-        <p class="suave">Início: ${aberta.odometroInicial} km · ${dataBR(aberta.data)}</p>
-        <p><strong>${r.km} km</strong> rodados · gasto <strong>${dinheiro(r.total)}</strong>${r.porKm ? ` · ${dinheiro(r.porKm)} por km` : ''}</p>
-        <p>${r.kmPorLitro ? `Consumo real: <strong>${n1(r.kmPorLitro)} km/l</strong>` : '<span class="suave">Consumo real aparece com dois abastecimentos de tanque cheio (ou saindo com o tanque cheio).</span>'}</p>
-        <p class="suave">Combustível ${dinheiro(r.combustivel)} · Pedágio ${dinheiro(r.pedagio)} · Outros ${dinheiro(r.outros)}${r.pessoas > 1 ? ` · Por pessoa (${r.pessoas}) ${dinheiro(r.porPessoa)}` : ''}</p>
+        <h2>Viagem em andamento</h2>
+        <p class="suave">${aberta.destino ? `Destino: <strong>${esc(aberta.destino)}</strong> · ` : ''}saiu em ${dataBR(aberta.data)} com ${aberta.odometroInicial} km no odômetro</p>
+        <div class="indicadores sem-caixa">
+          <div><span>Km rodados</span><b>${r.km}</b></div>
+          <div><span>Gasto total</span><b>${dinheiro(r.total)}</b></div>
+          ${r.pessoas > 1 ? `<div><span>Por pessoa (${r.pessoas})</span><b>${dinheiro(r.porPessoa)}</b></div>` : ''}
+          ${r.porKm ? `<div><span>Custo por km</span><b>${dinheiro(r.porKm)}</b></div>` : ''}
+          <div class="larga"><span>Consumo real</span>${r.kmPorLitro ? `<b>${n1(r.kmPorLitro)} km/l</b>` : '<span>Aparece depois de 2 abastecimentos com tanque cheio.</span>'}</div>
+        </div>
+        <div class="resumo"><span>Combustível</span><b>${dinheiro(r.combustivel)}</b></div>
+        <div class="resumo"><span>Pedágio</span><b>${dinheiro(r.pedagio)}</b></div>
+        <div class="resumo"><span>Outros gastos</span><b>${dinheiro(r.outros)}</b></div>
+        <p class="suave">Tudo que você lançar abaixo soma aqui. Esta conta é separada do lucro dos seus dias.</p>
       </section>
       <section class="cartao compacto viagem">
         <h2>Novo lançamento</h2>

@@ -3,7 +3,7 @@
 import { faltaEssencial } from '../config/perfis.js';
 import { buscarDiaAberto, criarDia, atualizarDia, excluirDia, fecharDia, diasFechadosNaData, diasFechadosNoPeriodo, ultimosDias, primeiroDia } from '../services/dias.js';
 import { fixoDoDia, atrasoDosFixos, inicioDaSemana, somarDias } from './semana.js';
-import { carregarConfig } from '../services/dados.js';
+import { carregarConfig, salvarConfig } from '../services/dados.js';
 import { mesEstaFechado, listarMeses } from '../services/meses.js';
 import { calcularDia, parametrosDoDia, lerHoras } from './calculos.js';
 import { htmlResultado } from './resultado.js';
@@ -65,6 +65,7 @@ export async function telaHoje(raiz, usuario) {
   let confirmarDataRepetida = null; // data que o usuário já confirmou manter, mesmo com outro dia nela
   let confirmarKm = null; // odômetro final que o usuário já confirmou, mesmo com km muito alto
   let confirmarOdometroInicial = null; // odômetro inicial que o usuário já confirmou, mesmo com salto grande
+  let editandoCategorias = false; // true enquanto a pessoa muda as categorias de despesa no próprio cartão
   let resultado = null; // dia recém-fechado, mostrado até o usuário tocar em "Lançar outro dia"
 
   // Um dia que já tem odômetro final foi fechado antes: estamos editando.
@@ -147,8 +148,6 @@ export async function telaHoje(raiz, usuario) {
       return;
     }
     caixa.innerHTML = `
-      <div class="painel dia-aberto">
-      <div class="col a">
       <section class="cartao estreito">
         <h1>Abrir o dia</h1>
         <label>Data do dia
@@ -161,9 +160,7 @@ export async function telaHoje(raiz, usuario) {
         <p class="erro" id="erro" role="alert"></p>
         <button type="button" class="botao" data-acao="abrir">Abrir o dia</button>
         <p class="suave" style="margin-top:12px">Esqueceu de lançar um dia? Troque a data acima.</p>
-      </section>
-      </div>
-      </div>`;
+      </section>`;
   }
 
   function desenharResultado() {
@@ -190,14 +187,28 @@ export async function telaHoje(raiz, usuario) {
 
       <section class="cartao">
         <h2>Despesas do dia</h2>
-        <div class="chips">
-          ${categorias
-            .map(
-              (c) =>
-                `<button type="button" class="chip" data-categoria="${esc(c)}" aria-pressed="${c === categoria}">${esc(c)}</button>`
-            )
-            .join('')}
+        ${
+          editandoCategorias
+            ? `<div class="chips">${categorias
+                .map(
+                  (c, i) =>
+                    `<span class="chip edita">${esc(c)}<button type="button" class="x" data-cat-remover="${i}" aria-label="Excluir a categoria ${esc(c)}" ${categorias.length <= 1 ? 'disabled' : ''}>✕</button></span>`
+                )
+                .join('')}</div>
+        <div class="linha-acao">
+          <input type="text" id="novaCategoria" maxlength="30" placeholder="Nova categoria" aria-label="Nome da nova categoria">
+          <button type="button" data-acao="addCategoria">Adicionar</button>
         </div>
+        <p class="erro" id="erroCat" role="alert"></p>
+        <button type="button" class="ghost" data-acao="fimCategorias">Pronto</button>`
+            : `<div class="chips">${categorias
+                .map(
+                  (c) =>
+                    `<button type="button" class="chip" data-categoria="${esc(c)}" aria-pressed="${c === categoria}">${esc(c)}</button>`
+                )
+                .join('')}</div>
+        <button type="button" class="ghost" data-acao="editarCategorias">Editar categorias</button>`
+        }
         <div class="linha-acao">
           <input type="text" inputmode="decimal" id="valor" placeholder="Valor R$" aria-label="Valor da despesa" value="${
             editandoDespesa !== null && dia.despesas[editandoDespesa] ? String(dia.despesas[editandoDespesa].valor).replace('.', ',') : ''
@@ -263,6 +274,20 @@ export async function telaHoje(raiz, usuario) {
       </section>
       </div>
       </div>`;
+  }
+
+  // Categorias de despesa: mesma lista dos Ajustes, editada aqui no cartão. Só atualiza a tela se a gravação deu certo.
+  async function gravarCategorias(novas) {
+    try {
+      await salvarConfig(usuario.uid, { ...config, categoriasDespesa: novas });
+      config.categoriasDespesa = novas;
+      categorias = novas;
+      if (!novas.includes(categoria)) categoria = novas[0];
+      desenhar();
+      caixa.querySelector('#novaCategoria')?.focus();
+    } catch (e) {
+      mostrarErro('Não foi possível salvar. Confira a internet e tente de novo.', 'erroCat');
+    }
   }
 
   // Grava a nova lista de despesas e só atualiza a tela se a gravação deu certo.
@@ -495,7 +520,20 @@ export async function telaHoje(raiz, usuario) {
     const botao = evento.target.closest('button');
     if (!botao) return;
 
-    if (botao.dataset.categoria) {
+    if (botao.dataset.acao === 'editarCategorias' || botao.dataset.acao === 'fimCategorias') {
+      editandoCategorias = botao.dataset.acao === 'editarCategorias';
+      desenhar();
+      if (editandoCategorias) caixa.querySelector('#novaCategoria')?.focus();
+    } else if (botao.dataset.acao === 'addCategoria') {
+      const nome = caixa.querySelector('#novaCategoria').value.trim();
+      if (!nome) return mostrarErro('Digite o nome da categoria.', 'erroCat');
+      if (categorias.some((c) => c.toLowerCase() === nome.toLowerCase())) return mostrarErro('Já existe uma categoria com esse nome.', 'erroCat');
+      if (categorias.length >= 12) return mostrarErro('Chega de categorias: o máximo é 12. Exclua alguma antes.', 'erroCat');
+      gravarCategorias([...categorias, nome]);
+    } else if (botao.dataset.catRemover !== undefined) {
+      if (categorias.length <= 1) return;
+      gravarCategorias(categorias.filter((_, i) => i !== Number(botao.dataset.catRemover)));
+    } else if (botao.dataset.categoria) {
       categoria = botao.dataset.categoria;
       caixa.querySelectorAll('[data-categoria]').forEach((b) => {
         b.setAttribute('aria-pressed', String(b.dataset.categoria === categoria));

@@ -894,3 +894,8 @@ input[type="date"] { min-width: 0; }
 .aviso-topo a { color: inherit; font-weight: 700; text-decoration: underline; }
 
 a.botao { display: block; text-align: center; text-decoration: none; box-sizing: border-box; }
+
+/* Categorias de despesa editadas no próprio cartão (aba Hoje) */
+.chip.edita { display: inline-flex; align-items: center; gap: 4px; padding-right: 4px; cursor: default; }
+.chip.edita .x { width: 32px; min-height: 32px; }
+.chips + .ghost, .linha-acao + .erro + .ghost { margin-top: 0; }
