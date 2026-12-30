@@ -4,35 +4,29 @@ import { dataBR, esc, hojeISO } from './formatos.js';
 const km = (n) => Math.round(n).toLocaleString('pt-BR') + ' km';
 
 function textoDoItem(s) {
-  if (s.nivel === 'sem-registro') return { selo: 'Sem registro', classe: '', texto: 'Lance a primeira troca (com o odômetro) para o app avisar a próxima.' };
-  const base = `Última: ${km(s.ultimoKm)} · próxima: ${km(s.proximoKm)}`;
-  if (s.faltam === null) return { selo: 'Em dia', classe: 'verde', texto: base };
-  if (s.nivel === 'vencido') return { selo: 'Vencido', classe: 'vermelho', texto: `${base} · passou ${km(-s.faltam)}` };
-  return { selo: s.nivel === 'chegando' ? 'Chegando' : 'Em dia', classe: s.nivel === 'chegando' ? 'amarelo' : 'verde', texto: `${base} · faltam ${km(s.faltam)}` };
+  const base = `Próxima aos ${km(s.proximoKm)}`;
+  const desde = s.diasDesde !== null ? ` · última há ${s.diasDesde} ${s.diasDesde === 1 ? 'dia' : 'dias'}` : '';
+  if (s.faltam === null) return { selo: 'Em dia', classe: 'verde', texto: base + desde };
+  if (s.nivel === 'vencido') return { selo: 'Vencido', classe: 'vermelho', texto: `${base} · passou ${km(-s.faltam)}${desde}` };
+  return { selo: s.nivel === 'chegando' ? 'Chegando' : 'Em dia', classe: s.nivel === 'chegando' ? 'amarelo' : 'verde', texto: `${base} · faltam ${km(s.faltam)}${desde}` };
 }
 
 // itens = resultado de situacaoDosItens; lista = trocas lançadas (qualquer ordem); sugestaoKm = odômetro atual (preenche o campo)
 export function htmlManutencao({ itens, lista, sugestaoKm, apagandoId = null }) {
+  // Só aparece quem já teve troca lançada: item sem registro é poluição, a contagem começa no primeiro lançamento.
   const cartaoItens = itens
+    .filter((s) => s.nivel !== 'sem-registro')
     .map((s) => {
       const t = textoDoItem(s);
-      const pl = (n) => `${n} ${n === 1 ? 'dia' : 'dias'}`;
-      const desde =
-        s.rodou !== null && s.diasDesde !== null
-          ? `<p class="suave">Desde a última troca: ${km(s.rodou)} rodados em ${pl(s.diasDesde)}.${
-              s.anterior ? ` A troca anterior durou ${km(s.anterior.km)}${s.anterior.dias !== null ? ' e ' + pl(s.anterior.dias) : ''}.` : ''
-            }</p>`
+      const real =
+        s.real && Math.abs(s.real - s.duracaoKm) > s.duracaoKm * 0.1
+          ? `<p class="suave">Suas trocas duram em média ${km(s.real)} (Ajuste: ${km(s.duracaoKm)}). Vale acertar a duração nos Ajustes.</p>`
           : '';
-      const real = s.real
-        ? `<p class="suave">Pelas suas trocas: a cada ${km(s.real)} (Ajuste: ${km(s.duracaoKm)}). ${
-            Math.abs(s.real - s.duracaoKm) > s.duracaoKm * 0.1 ? 'Vale acertar a duração nos Ajustes.' : ''
-          }</p>`
-        : '';
       return `
       <div class="item-man">
         <div class="resumo"><span>${esc(s.item)}</span><b class="selo ${t.classe}">${t.selo}</b></div>
-        <div class="medidor ${t.classe}" role="img" aria-label="${Math.round(s.usado)}% da duração usada"><i style="width:${s.nivel === 'sem-registro' ? 0 : Math.max(2, Math.round(s.usado))}%"></i></div>
-        <p class="suave">${t.texto}</p>${desde}${real}
+        <div class="medidor ${t.classe}" role="img" aria-label="${Math.round(s.usado)}% da duração usada"><i style="width:${Math.max(2, Math.round(s.usado))}%"></i></div>
+        <p class="suave">${t.texto}</p>${real}
       </div>`;
     })
     .join('');
@@ -54,8 +48,7 @@ export function htmlManutencao({ itens, lista, sugestaoKm, apagandoId = null }) 
   return `
     <section class="cartao compacto">
       <h2>Próximas trocas</h2>
-      ${cartaoItens || '<p class="suave">Cadastre os itens em Ajustes → Manutenção.</p>'}
-      <p class="suave" style="margin-top:8px">O aviso amarelo aparece quando faltam 10% do km do item.</p>
+      ${cartaoItens || '<p class="suave">Nenhuma troca lançada ainda. Lance a primeira troca abaixo e o app começa a contar e avisar.</p>'}
     </section>
 
     <section class="cartao compacto">

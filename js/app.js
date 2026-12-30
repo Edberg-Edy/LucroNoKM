@@ -141,6 +141,24 @@ function desenhar() {
     .join('');
 }
 
+// Compartilhar o resultado do dia: folha do aparelho quando existe, senão copia o texto.
+document.addEventListener('click', async (evento) => {
+  const botao = evento.target.closest('[data-compartilhar]');
+  if (!botao) return;
+  const texto = botao.dataset.compartilhar;
+  try {
+    if (navigator.share) await navigator.share({ text: texto });
+    else {
+      await navigator.clipboard.writeText(texto);
+      const original = botao.textContent;
+      botao.textContent = '✅ Copiado! Cole onde quiser';
+      setTimeout(() => { botao.textContent = original; }, 2500);
+    }
+  } catch (e) {
+    // pessoa fechou a folha de compartilhar: nada a fazer
+  }
+});
+
 menu.addEventListener('click', (evento) => {
   const botao = evento.target.closest('button[data-aba]');
   if (!botao) return;

@@ -906,3 +906,6 @@ a.botao { display: block; text-align: center; text-decoration: none; box-sizing:
 
 /* Etapa 78: número principal do período (leitura rápida de quem está na rua) */
 .resultado .hero-sub { margin: 2px 0 0; font-size: 16px; font-weight: 700; opacity: .85; }
+
+/* Etapa 81: botão de compartilhar dentro do cartão de resultado */
+.resultado .compartilhar { margin-top: 14px; }

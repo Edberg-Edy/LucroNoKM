@@ -188,6 +188,7 @@ Valores consultados em outubro de 2026. Conferir sempre no Portal do Empreendedo
 | 78 | App aberto ao público: fim do convite, página pública (sobre.html), plano pago futuro anunciado nos termos, menus centrados no computador, lucro da semana e do ano em destaque e botão Buscar atualização do app |
 | 79 | Correção da versão do cache (v82) |
 | 80 | Faturamento, custo e lucro por km lado a lado |
+| 81 | Manutenção sem poluição e compartilhar o resultado do dia |
 
 Próximo passo: uso real com o app aberto (divulgação controlada em grupos e conhecidos), anotando onde as pessoas travam. Ideias futuras: gráfico de consumo por semana e testes das telas. Detalhes em [PROJETO_STATUS.md](PROJETO_STATUS.md).
 

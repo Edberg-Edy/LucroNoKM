@@ -6,6 +6,19 @@ const textoKm = (km) => String(Math.round(km * 10) / 10).replace('.', ',');
 const linha = (rotulo, valor, destaque = '') =>
   `<div class="resumo ${destaque}"><span>${rotulo}</span><b>${valor}</b></div>`;
 
+// Texto pronto para compartilhar o fechamento do dia (WhatsApp, grupo, status).
+export function textoCompartilhar(dia) {
+  const c = dia.calculados;
+  const porKm = c.km > 0 ? ` · ${dinheiro(c.faturamento / c.km)}/km` : '';
+  return [
+    `🏍️ Meu dia no LucroNoKM (${dataBR(dia.data)})`,
+    `💰 Lucro líquido: ${dinheiro(c.lucro)}`,
+    `📈 Faturamento: ${dinheiro(c.faturamento)}${porKm}`,
+    `🛣️ ${textoKm(c.km)} km rodados${c.corridas ? ` · ${c.corridas} corridas` : ''}`,
+    `Descubra quanto você lucra de verdade: https://edberg-edy.github.io/LucroNoKM/sobre.html`,
+  ].join('\n');
+}
+
 // "dia" é um dia já fechado: precisa ter data, horas, plataformas, snapshot e calculados.
 export function htmlResultado(dia) {
   const c = dia.calculados;
@@ -46,6 +59,7 @@ export function htmlResultado(dia) {
       <p class="resultado-titulo">${dataBR(dia.data)} · ${titulo}</p>
       <strong class="resultado-valor">${dinheiro(c.lucro)}</strong>
       <span>lucro líquido · meta ${dinheiro(dia.snapshot.meta)}</span>
+      <button type="button" class="botao compartilhar" data-compartilhar="${esc(textoCompartilhar(dia))}">📲 Compartilhar meu dia</button>
     </section>
 
     <section class="cartao indicadores">
