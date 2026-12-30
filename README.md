@@ -185,8 +185,9 @@ Valores consultados em outubro de 2026. Conferir sempre no Portal do Empreendedo
 | 59 a 64 | Lista de convidados (fase de teste), login com e-mail e senha, calculadora e viagem registrada, perfil moto ou carro |
 | 65 a 76 | "Para guardar e repor", base dos planos (desligada), como calculamos, termos, excluir conta, aba Veículo e ajustes de tela |
 | 77 | Backup restaura também as viagens encerradas; documentação atualizada |
+| 78 | App aberto ao público: fim do convite, página pública (sobre.html), plano pago futuro anunciado nos termos |
 
-Próximo passo: teste com convidados usando de verdade, anotando onde travam. Ideias futuras: gráfico de consumo por semana e testes das telas. Detalhes em [PROJETO_STATUS.md](PROJETO_STATUS.md).
+Próximo passo: uso real com o app aberto (divulgação controlada em grupos e conhecidos), anotando onde as pessoas travam. Ideias futuras: gráfico de consumo por semana e testes das telas. Detalhes em [PROJETO_STATUS.md](PROJETO_STATUS.md).
 
 ## Fluxo de trabalho
 

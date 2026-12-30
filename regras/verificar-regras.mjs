@@ -100,19 +100,13 @@ test('coleções que o app não usa ficam bloqueadas, mesmo para o dono', async 
   await assertFails(getDoc(doc(dono(), 'publico/x')));
 });
 
-test('lista de convidados: sem convite, plano bloqueado ou validade vencida não acessam dados', async () => {
+test('app aberto: sem convite nenhum, a conta com e-mail confirmado acessa os próprios dados', async () => {
   const ref = (banco) => doc(banco, `users/${UID}/config/main`);
-  await assertSucceeds(setDoc(ref(dono()), { meta: 200 }));
-  await assertFails(setDoc(ref(comEmail(UID, 'estranho@teste.com')), { meta: 1 })); // não está na lista
-  await convidar('bloq@teste.com', { plano: 'bloqueado' });
-  await assertFails(getDoc(ref(comEmail(UID, 'bloq@teste.com'))));
-  await convidar('vencido@teste.com', { plano: 'teste', validoAte: new Date('2020-01-01') });
-  await assertFails(getDoc(ref(comEmail(UID, 'vencido@teste.com'))));
-  await convidar('valido@teste.com', { plano: 'assinante', validoAte: new Date('2099-01-01') });
-  await assertSucceeds(getDoc(ref(comEmail(UID, 'valido@teste.com'))));
+  await assertSucceeds(setDoc(ref(comEmail(UID, 'estranho@teste.com')), { meta: 1 })); // nunca esteve na lista
+  await assertFails(getDoc(ref(outro()))); // outro usuário não lê os dados do dono, convidado ou não
 });
 
-test('lista de convidados: e-mail sem verificação não vale, e maiúsculas no login não atrapalham', async () => {
+test('e-mail sem verificação não acessa dados; maiúsculas no login não atrapalham', async () => {
   const ref = (banco) => doc(banco, `users/${UID}/config/main`);
   await assertFails(getDoc(ref(comEmail(UID, EMAIL, false))));
   await assertSucceeds(getDoc(ref(comEmail(UID, 'Dono@Teste.com'))));

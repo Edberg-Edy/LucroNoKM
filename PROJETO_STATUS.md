@@ -80,6 +80,7 @@ Atualizado a cada etapa fechada. Contexto completo em [README.md](README.md) e [
 | 75 | Abastecimento sai da aba Hoje e passa para Veículo > Combustível (formulário no topo, lista do mês logo abaixo). Dados e contas iguais. |
 | 76 | Ajustes de tela: "Abrir o dia" centralizado; categorias de despesa editadas no próprio cartão (Hoje); mês mostra só "Em {mês} você lucrou" + valor; cartão da viagem em andamento reorganizado (km, gasto, por pessoa, consumo). |
 | 77 | Backup restaura as viagens encerradas (validação dos lançamentos, viagem aberta ignorada com aviso, backup exige a lista completa de viagens do servidor); README e status atualizados até a etapa 77. |
+| 78 | App aberto ao público: fim da exigência de convite (regras e tela), e-mail confirmado continua obrigatório, página pública sobre.html, termos/privacidade atualizados com plano pago futuro anunciado. A lista de convidados vira só o registro de plano. |
 | 28 | Acessibilidade (axe no teste de navegador, zero problemas em todas as telas, foco ao trocar de aba), boas-vindas no primeiro acesso, política de privacidade e "Apagar todos os meus dados" | ✅ v0.28 |
 | 27 | Histórico carrega por ano (escala para anos de uso); regras do Firestore validam tipos e só liberam as 4 coleções do app, com teste no emulador (CI) | ✅ v0.27 |
 | 26 | Robustez: teste de navegador (Playwright com Firebase de mentira), lint, guarda da versão do cache, diagnóstico de erros em Ajustes e lembrete de backup a cada 30 dias | ✅ v0.26 |
@@ -88,7 +89,7 @@ Atualizado a cada etapa fechada. Contexto completo em [README.md](README.md) e [
 | 22 | Cartão "Meta da semana" no histórico (meta diária × dias de trabalho tirados dos Ajustes, com % e ritmo) | ✅ v0.22 |
 | — | Logo ao lado do nome na barra superior (computador) e README reescrito | ✅ |
 
-Estado atual: **252 testes** passando (`npm test`) + testes de navegador (`npm run e2e`) + regras do Firestore (`npm run regras`) + lint (`npm run lint`), service worker `lucronokm-v80`.
+Estado atual: **252 testes** passando (`npm test`) + testes de navegador (`npm run e2e`) + regras do Firestore (`npm run regras`) + lint (`npm run lint`), service worker `lucronokm-v81`.
 
 ## Decisões recentes
 
@@ -121,7 +122,7 @@ Mudanças só de texto (README, status) não precisam de teste nem de `VERSAO`.
 
 ## Próximo passo
 
-Teste com convidados usando de verdade (a lista de convidados já existe desde a etapa 59), anotando onde travam, antes de abrir função nova. Depois do teste: decidir sobre os planos pagos (base pronta e desligada desde a etapa 69) e a loja.
+App aberto ao público desde a etapa 78: divulgação controlada (grupos e conhecidos), anotando onde as pessoas travam, antes de abrir função nova. Depois de um mês de uso real: Play Store e decidir sobre os planos pagos (base pronta e desligada desde a etapa 69).
 
 ## Pendências e ideias
 

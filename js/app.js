@@ -8,11 +8,10 @@ import { telaHoje } from './modules/hoje.js';
 import { telaHistorico } from './modules/historico.js';
 import { telaAjustes } from './modules/ajustes.js';
 import { instalarCapturaDeErros } from './modules/erros.js';
-import { verificarConvite, conviteConhecido } from './services/acesso.js';
+import { carregarPlano, planoConhecido } from './services/acesso.js';
 import { telaViagem } from './modules/telaViagem.js';
 import { telaVeiculo, pedirVisaoDoVeiculo } from './modules/veiculo.js';
 import { telaComoCalculamos } from './modules/comoCalculamos.js';
-import { telaSemAcesso } from './modules/semAcesso.js';
 
 // Abas do app. O conteúdo real de cada uma será criado nas próximas etapas.
 const abas = [
@@ -29,7 +28,6 @@ const menu = document.getElementById('abas');
 
 let usuario = null; // null = ninguém logado
 let emailPendente = false; // conta com e-mail e senha que ainda não confirmou o e-mail
-let acesso = 'ok'; // 'verificando' enquanto confere a lista de convidados; 'negado' se o e-mail não foi liberado
 let carregando = true; // true até o Firebase responder se já existe alguém logado
 
 // A aba atual fica na URL (#hoje, #historico, #ajustes), então recarregar a página não perde o lugar.
@@ -90,29 +88,9 @@ function desenhar() {
           return false;
         }
         emailPendente = false;
-        conferirConvite(usuario);
+        prepararPlano(usuario);
         desenhar();
         return true;
-      },
-    });
-    return;
-  }
-
-  // 2b) Logado, mas esperando (ou sem) liberação da lista de convidados
-  if (acesso === 'verificando') {
-    menu.hidden = true;
-    tela.innerHTML = '<p class="suave">Carregando…</p>';
-    return;
-  }
-  if (acesso === 'negado') {
-    menu.hidden = true;
-    menu.innerHTML = '';
-    telaSemAcesso(tela, usuario, {
-      aoSair: () => sair(),
-      aoVerificar: async () => {
-        acesso = (await verificarConvite(usuario.email)) === 'negado' ? 'negado' : 'ok';
-        if (acesso === 'ok') desenhar();
-        return acesso === 'ok';
       },
     });
     return;
@@ -177,26 +155,18 @@ window.addEventListener('hashchange', () => {
   tela.focus({ preventScroll: true });
 });
 
-// Confere se o e-mail está na lista de convidados e redesenha com o resultado.
-// Se este aparelho já foi liberado antes, abre na hora e confere em segundo plano (o servidor continua mandando).
-function conferirConvite(u) {
-  const rapido = conviteConhecido(u.email);
-  acesso = rapido ? 'ok' : 'verificando';
-  verificarConvite(u.email).then((resultado) => {
-    if (usuario !== u) return; // saiu ou trocou de conta enquanto conferia
-    const novo = resultado === 'negado' ? 'negado' : 'ok';
-    if (novo === acesso && rapido) return; // nada mudou: não redesenha a tela por cima do que a pessoa está fazendo
-    acesso = novo;
-    desenhar();
-  });
+// App aberto: ninguém espera liberação para entrar. O plano (base do plano pago
+// futuro) é aplicado do aparelho na hora e conferido em segundo plano, sem travar a tela.
+function prepararPlano(u) {
+  planoConhecido(u.email);
+  carregarPlano(u.email);
 }
 
 // O Firebase avisa quando o app abre (já logado ou não) e a cada entrada ou saída.
 observarLogin((u) => {
   usuario = u;
   emailPendente = Boolean(u) && u.emailVerified === false; // só e-mail e senha chega aqui sem confirmação (o Google já vem confirmado)
-  acesso = u ? 'verificando' : 'ok';
-  if (u && !emailPendente) conferirConvite(u);
+  if (u && !emailPendente) prepararPlano(u);
   // Alterações feitas sem sinal e ainda não enviadas (de antes de abrir o app) também entram no indicador.
   if (u) acompanhar(aguardarEnvio()).catch(() => {});
   carregando = false;

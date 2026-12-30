@@ -1,4 +1,5 @@
-// Lista de convidados (fase de teste, e base do plano pago depois). Função pura, testada em acesso.test.js.
+// Plano de quem tem registro especial (base do plano pago futuro). Função pura, testada em acesso.test.js.
+// O app é aberto: isto não é porta de entrada, só diz qual plano a pessoa tem.
 // Cada convidado é um documento em convidados/{e-mail em minúsculas} com: plano ('teste' | 'assinante' | 'cortesia')
 // e, opcionalmente, validoAte (data). As regras do Firestore fazem a mesma conta, então esta é só a parte da tela.
 export const PLANOS_LIBERADOS = ['teste', 'assinante', 'cortesia'];
