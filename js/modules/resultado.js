@@ -15,10 +15,13 @@ export function htmlResultado(dia) {
     vermelho: 'Dia no prejuízo',
   }[c.status];
 
-  // Tudo em lucro, em pares: o total à esquerda e o lucro por unidade à direita
+  // A conta do km completa, para não confundir: faturamento (bruto) − custo = lucro (líquido) por km.
+  const porKm = (v) => (c.km > 0 ? dinheiro(v / c.km) : '—');
   const indicadores = [
     ['Km rodados', textoKm(c.km)],
-    ['Lucro por km', c.km > 0 ? dinheiro(c.lucro / c.km) : '—'],
+    ['Faturamento por km', porKm(c.faturamento)],
+    ['Custo por km', porKm(c.gastos)],
+    ['Lucro por km (líquido)', porKm(c.lucro)],
     ['Horas', dia.horas ? textoHoras(dia.horas) : '—'],
     ['Lucro por hora', c.lucroPorHora === null ? '—' : dinheiro(c.lucroPorHora)],
     ['Corridas', c.corridas || '—'],

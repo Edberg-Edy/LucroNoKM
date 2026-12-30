@@ -234,7 +234,9 @@ export function htmlMes({ ym, resumo, anterior, info, terminou, atual, progresso
       <div><span>Dias de trabalho</span><b>${t.diasTrabalhados}</b></div>
       <div><span>Lucro médio por dia</span><b>${t.mediaPorDia === null ? '—' : dinheiro(t.mediaPorDia)}</b></div>
       <div><span>Km rodados</span><b>${Math.round(t.km)}</b></div>
-      <div><span>Lucro por km</span><b>${t.lucroPorKm === null ? '—' : dinheiro(t.lucroPorKm)}</b></div>
+      <div><span>Faturamento por km</span><b>${t.km > 0 ? dinheiro(t.faturamento / t.km) : '—'}</b></div>
+        <div><span>Custo por km</span><b>${t.km > 0 ? dinheiro(t.gastos / t.km) : '—'}</b></div>
+        <div><span>Lucro por km (líquido)</span><b>${t.lucroPorKm === null ? '—' : dinheiro(t.lucroPorKm)}</b></div>
       <div><span>Corridas</span><b>${t.corridas || '—'}</b></div>
       <div><span>Lucro por corrida</span><b>${t.lucroPorCorrida === null ? '—' : dinheiro(t.lucroPorCorrida)}</b></div>
       <div><span>Vs. mês anterior</span><b>${textoVariacao}</b></div>
