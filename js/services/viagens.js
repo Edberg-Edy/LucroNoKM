@@ -4,12 +4,16 @@
 import { collection, doc, getDocs, setDoc, deleteDoc } from 'https://www.gstatic.com/firebasejs/12.19.0/firebase-firestore.js';
 import { db } from './firebase.js';
 import { gravar } from '../modules/gravacao.js';
+import { exigirServidor } from './leitura.js';
+import { emLotes } from './dias.js';
 
 const colecao = (uid) => collection(db, 'users', uid, 'viagens');
 
-export async function listarViagens(uid) {
-  const r = await getDocs(colecao(uid));
-  return r.docs.map((d) => ({ id: d.id, ...d.data() }));
+// completo = true (backup): só vale a lista inteira vinda do servidor, como nas outras coleções.
+export async function listarViagens(uid, { completo = false } = {}) {
+  const bruto = await getDocs(colecao(uid));
+  const resultado = completo ? exigirServidor(bruto) : bruto; // vazio é normal para quem nunca viajou
+  return resultado.docs.map((d) => ({ id: d.id, ...d.data() }));
 }
 
 export const novoIdDeViagem = (uid) => doc(colecao(uid)).id;
@@ -21,3 +25,7 @@ export function salvarViagem(uid, viagem) {
 }
 
 export const excluirViagem = (uid, id) => gravar(deleteDoc(doc(db, 'users', uid, 'viagens', id)));
+
+// lista = [{ id, campos }]: grava cada viagem inteira (usado na restauração de backup). Mesmo código = sobrescreve.
+export const restaurarViagens = (uid, lista) =>
+  emLotes(lista, (lote, { id, campos }) => lote.set(doc(db, 'users', uid, 'viagens', id), campos));

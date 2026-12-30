@@ -73,12 +73,13 @@ Atualizado a cada etapa fechada. Contexto completo em [README.md](README.md) e [
 | 68 | Combustível do mês com um só valor ("Usado nas contas", igual ao Resumo do mês); "Pago na bomba" removido. |
 | 69 | Base dos planos (desligada): `COBRANCA_ATIVA=false` em config/planos.js; módulo planos.js com funções pagas (histórico do ano, alertas de manutenção, viagens, planilha, relatório MEI, mais de um veículo); o plano vem do convite e fica lembrado no aparelho. Com a chave desligada nada muda. |
 | 70 | Tela "Como calculamos" (explica cada conta e traz aviso de que não é consultoria), aberta pelos Ajustes e pela tela de entrada, sem precisar de login. |
-| 71 | Termos de uso (termos.html) e política de privacidade atualizada (e-mail/senha, viagens, manutenção, planos pagos futuros); links na entrada e nos Ajustes; backup inclui as viagens (só exportar, ainda não restaura). |
+| 71 | Termos de uso (termos.html) e política de privacidade atualizada (e-mail/senha, viagens, manutenção, planos pagos futuros); links na entrada e nos Ajustes; backup inclui as viagens (restauração na etapa 77). |
 | 72 | Excluir minha conta nos Ajustes (digitar EXCLUIR, confirma senha ou Google, apaga dados e login). |
 | 73 | Mês com cartão "Em {mês} você ganhou de verdade" (lucro, quanto ficou a cada R$ 100, média por dia, comparação); verde do tema claro mais escuro (contraste). |
 | 74 | Nova aba "Veículo" (Combustível, Manutenção e Viagem); Histórico fica só com Semana, Mês e Ano. Só reorganiza as telas: dados e contas iguais. |
 | 75 | Abastecimento sai da aba Hoje e passa para Veículo > Combustível (formulário no topo, lista do mês logo abaixo). Dados e contas iguais. |
 | 76 | Ajustes de tela: "Abrir o dia" centralizado; categorias de despesa editadas no próprio cartão (Hoje); mês mostra só "Em {mês} você lucrou" + valor; cartão da viagem em andamento reorganizado (km, gasto, por pessoa, consumo). |
+| 77 | Backup restaura as viagens encerradas (validação dos lançamentos, viagem aberta ignorada com aviso, backup exige a lista completa de viagens do servidor); README e status atualizados até a etapa 77. |
 | 28 | Acessibilidade (axe no teste de navegador, zero problemas em todas as telas, foco ao trocar de aba), boas-vindas no primeiro acesso, política de privacidade e "Apagar todos os meus dados" | ✅ v0.28 |
 | 27 | Histórico carrega por ano (escala para anos de uso); regras do Firestore validam tipos e só liberam as 4 coleções do app, com teste no emulador (CI) | ✅ v0.27 |
 | 26 | Robustez: teste de navegador (Playwright com Firebase de mentira), lint, guarda da versão do cache, diagnóstico de erros em Ajustes e lembrete de backup a cada 30 dias | ✅ v0.26 |
@@ -87,7 +88,7 @@ Atualizado a cada etapa fechada. Contexto completo em [README.md](README.md) e [
 | 22 | Cartão "Meta da semana" no histórico (meta diária × dias de trabalho tirados dos Ajustes, com % e ritmo) | ✅ v0.22 |
 | — | Logo ao lado do nome na barra superior (computador) e README reescrito | ✅ |
 
-Estado atual: **206 testes** passando (`npm test`) + 10 de navegador (`npm run e2e`) + regras do Firestore (`npm run regras`) + lint (`npm run lint`), service worker `lucronokm-v46`.
+Estado atual: **252 testes** passando (`npm test`) + testes de navegador (`npm run e2e`) + regras do Firestore (`npm run regras`) + lint (`npm run lint`), service worker `lucronokm-v80`.
 
 ## Decisões recentes
 
@@ -98,7 +99,7 @@ Estado atual: **206 testes** passando (`npm test`) + 10 de navegador (`npm run e
 - Ganho por corrida considera só as plataformas que informaram o número de corridas.
 - Editar um dia reabre o dia e mantém a fotografia de parâmetros dele (mudar o litro depois não altera o passado).
 - Testes dos cálculos com `npm test` (executor nativo do Node, sem bibliotecas).
-- Combustível: o lucro do dia usa o valor estimado (km ÷ km/l × litro). O abastecimento é um registro próprio, feito na bomba (aba Hoje): data, odômetro (obrigatório), litros e "Completei o tanque" (a escolha fica lembrada). Não existe campo de valor: o gasto abastecido é litros × preço do litro dos Ajustes (registros antigos com valor pago continuam valendo). Consumo exato = entre dois tanques completos; consumo aproximado = km do abastecimento anterior ao último ÷ litros colocados depois do primeiro (erro máximo de um tanque, melhora com os km). Excluir um dia não apaga abastecimentos.
+- Combustível: o lucro do dia usa o valor estimado (km ÷ km/l × litro). O abastecimento é um registro próprio, feito na bomba (Veículo > Combustível): data, odômetro (obrigatório), litros e "Completei o tanque" (a escolha fica lembrada). Não existe campo de valor: o gasto abastecido é litros × preço do litro dos Ajustes (registros antigos com valor pago continuam valendo). Consumo exato = entre dois tanques completos; consumo aproximado = km do abastecimento anterior ao último ÷ litros colocados depois do primeiro (erro máximo de um tanque, melhora com os km). Excluir um dia não apaga abastecimentos.
 - Segurança do Firebase conferida em outubro de 2026: chave de API restrita aos sites `edberg-edy.github.io`, `localhost:5500` e `lucrojusto-2fc5f.firebaseapp.com`; domínios autorizados no Authentication; regras do Firestore por usuário.
 - O projeto do Firebase/Google Cloud continua com o nome antigo (LucroJusto, ID `lucrojusto-2fc5f`). O ID não pode ser mudado e o nome só aparece na janela de login do Google; decidido deixar como está porque não compensa o trabalho.
 - Gravação sem sinal: o app não trava; o Firestore guarda no aparelho e a faixa do topo (indicador de sincronização) mostra "sem sinal", "enviando" ou "tudo salvo". Alterações pendentes de antes de abrir o app também entram na contagem.
@@ -120,7 +121,7 @@ Mudanças só de texto (README, status) não precisam de teste nem de `VERSAO`.
 
 ## Próximo passo
 
-Usar o app por 2 ou 3 semanas e anotar o que incomoda antes de abrir a etapa 19. Ajustar o registro de abastecimento conforme o uso na bomba.
+Teste com convidados usando de verdade (a lista de convidados já existe desde a etapa 59), anotando onde travam, antes de abrir função nova. Depois do teste: decidir sobre os planos pagos (base pronta e desligada desde a etapa 69) e a loja.
 
 ## Pendências e ideias
 

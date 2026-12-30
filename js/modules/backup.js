@@ -36,7 +36,7 @@ export function montarBackup(config, dias, agora = new Date(), meses = {}, abast
     meses,
     abastecimentos: [...abastecimentos].sort((a, b) => (a.data < b.data ? -1 : a.data > b.data ? 1 : 0)),
     manutencoes: [...manutencoes].sort((a, b) => (a.data < b.data ? -1 : a.data > b.data ? 1 : 0)),
-    viagens: [...viagens].sort((a, b) => (a.data < b.data ? -1 : a.data > b.data ? 1 : 0)), // só para você levar com você: ainda não são restauradas
+    viagens: [...viagens].sort((a, b) => (a.data < b.data ? -1 : a.data > b.data ? 1 : 0)),
   };
 }
 
@@ -137,6 +137,37 @@ function erroNaManutencao(m) {
   return null;
 }
 
+// Valida uma viagem encerrada e os lançamentos dela, nos mesmos limites da tela e das regras do Firestore.
+// Viagem ainda aberta é ignorada na restauração (como o dia aberto), então só o básico dela é conferido.
+function erroNaViagem(v) {
+  if (!objeto(v) || !idValido(v.id)) return 'Há uma viagem sem identificação válida no backup.';
+  if (!texto(v.data) || !DATA.test(v.data)) return `Viagem com data inválida no backup (${v.id}).`;
+  if (!numero(v.odometroInicial) || v.odometroInicial < 0 || v.odometroInicial >= 10000000) return `Viagem de ${v.data} com odômetro inicial inválido.`;
+  if (v.aberta === true) return null; // viagens abertas são ignoradas na restauração
+
+  const invalida = `Viagem de ${v.data} inválida no backup.`;
+  if (v.aberta !== undefined && typeof v.aberta !== 'boolean') return invalida;
+  if (v.cheioInicio !== undefined && typeof v.cheioInicio !== 'boolean') return invalida;
+  if (v.odometroFinal !== undefined && (!numero(v.odometroFinal) || v.odometroFinal < v.odometroInicial || v.odometroFinal >= 10000000)) return invalida;
+  if (v.pessoas !== undefined && (!numero(v.pessoas) || v.pessoas < 1 || v.pessoas > 100)) return invalida;
+  if (v.destino !== undefined && (!texto(v.destino) || v.destino.length > 80)) return invalida;
+  if (v.lancamentos !== undefined && (!Array.isArray(v.lancamentos) || v.lancamentos.length > 300)) return invalida;
+
+  for (const l of v.lancamentos ?? []) {
+    if (!objeto(l) || !['abastecimento', 'pedagio', 'outro'].includes(l.tipo)) return invalida;
+    if (l.id !== undefined && !texto(l.id)) return invalida;
+    if (!numero(l.valor) || l.valor < 0 || l.valor > 100000) return invalida;
+    if (l.tipo !== 'abastecimento' && l.valor <= 0) return invalida;
+    if (l.tipo === 'abastecimento') {
+      if (!numero(l.odometro) || l.odometro < v.odometroInicial || l.odometro >= 10000000) return invalida;
+      if (!numero(l.litros) || l.litros <= 0 || l.litros > 200) return invalida;
+      if (l.cheio !== undefined && typeof l.cheio !== 'boolean') return invalida;
+    }
+    if (l.tipo === 'outro' && (!texto(l.descricao) || l.descricao.trim() === '' || l.descricao.length > 60)) return invalida;
+  }
+  return null;
+}
+
 // Confere se o arquivo escolhido é mesmo um backup do LucroNoKM e se está inteiro.
 // Devolve { ok: true, resumo } ou { ok: false, erro } com uma frase pronta para mostrar na tela.
 export function validarBackup(b) {
@@ -169,6 +200,14 @@ export function validarBackup(b) {
     }
   }
 
+  if (b.viagens !== undefined) {
+    if (!Array.isArray(b.viagens)) return falha('A lista de viagens do backup está inválida.');
+    for (const v of b.viagens) {
+      const erroViagem = erroNaViagem(v);
+      if (erroViagem) return falha(erroViagem);
+    }
+  }
+
   const meses = b.meses ?? {};
   const mesOk = (ym, m) =>
     MES.test(ym) &&
@@ -190,6 +229,8 @@ export function validarBackup(b) {
       meses: Object.keys(meses).length,
       abastecimentos: (b.abastecimentos ?? []).length,
       manutencoes: (b.manutencoes ?? []).length,
+      viagens: (b.viagens ?? []).filter((v) => v.aberta !== true).length,
+      viagensAbertas: (b.viagens ?? []).filter((v) => v.aberta === true).length,
       de: datas[0] || null,
       ate: datas[datas.length - 1] || null,
     },
@@ -200,7 +241,7 @@ export function validarBackup(b) {
 const limpar = ({ id, criadoEm, fechadoEm, ...resto }) => resto;
 
 // Transforma um backup já validado na lista do que será gravado.
-// Dias ainda abertos ficam de fora (poderiam virar um segundo dia aberto). Nada é apagado: só se grava por cima.
+// Dias e viagens ainda abertos ficam de fora (poderiam virar um segundo aberto). Nada é apagado: só se grava por cima.
 export function prepararRestauracao(b) {
   return {
     config: b.config,
@@ -208,5 +249,6 @@ export function prepararRestauracao(b) {
     meses: Object.entries(b.meses ?? {}).map(([ym, campos]) => ({ ym, campos: limpar(campos) })),
     abastecimentos: (b.abastecimentos ?? []).map((a) => ({ id: a.id, campos: limpar(a) })),
     manutencoes: (b.manutencoes ?? []).map((m) => ({ id: m.id, campos: limpar(m) })),
+    viagens: (b.viagens ?? []).filter((v) => v.aberta !== true).map((v) => ({ id: v.id, campos: limpar(v) })),
   };
 }

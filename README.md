@@ -2,7 +2,7 @@
 
 [![Testes](https://github.com/Edberg-Edy/LucroNoKM/actions/workflows/testes.yml/badge.svg)](https://github.com/Edberg-Edy/LucroNoKM/actions/workflows/testes.yml)
 
-Controle de ganhos, gastos e lucro para motoboy. Feche o dia em menos de um minuto e descubra se ele realmente valeu a pena.
+Controle de ganhos, gastos e lucro para motoboy e motorista de aplicativo. Feche o dia em menos de um minuto e descubra se ele realmente valeu a pena.
 
 **App:** https://edberg-edy.github.io/LucroNoKM/ · instalável no celular (PWA), com login Google, dados na nuvem e modo offline.
 
@@ -38,7 +38,7 @@ O app calcula o resto: lucro, quanto guardar, quanto está livre e o farol do di
 - Editar e excluir dias, com confirmação no próprio app
 
 **Combustível**
-- Abastecimento registrado na bomba (aba Hoje): odômetro, litros e "Completei o tanque", sem digitar valor
+- Abastecimento registrado na bomba (aba Veículo > Combustível): odômetro, litros e "Completei o tanque", sem digitar valor
 - Consumo exato (de tanque cheio a tanque cheio) e consumo aproximado (km ÷ litros de todos os abastecimentos, para quem abastece pouco por vez), com botão para usar o valor medido no km/l
 - Gasto abastecido (litros × preço dos Ajustes) × estimado pelos dias, por semana e por mês, e aviso de queda de consumo
 
@@ -48,11 +48,15 @@ O app calcula o resto: lucro, quanto guardar, quanto está livre e o farol do di
 - Fechamento mensal com checklist (DAS pago, reserva transferida) e acerto dos custos fixos
 - Acompanhamento das contas do mês e visão do ano, mês a mês
 
+**Veículo e viagem**
+- Aba Veículo com Combustível, Manutenção (trocas lançadas e alerta da próxima por km) e Viagem
+- Viagem registrada: começar, lançar abastecimento com odômetro, pedágio e outros gastos, encerrar com resumo, km/l real e divisão por pessoa
+
 **MEI e organização**
 - Limite anual do MEI, com alerta a partir de 80% e projeção do ano
 - Lembrete do DAS a partir do dia 17
 - Planilha CSV do mês e do ano, pronta para o Excel
-- Backup e restauração em arquivo (.json)
+- Backup e restauração em arquivo (.json), incluindo dias, meses, abastecimentos, trocas de manutenção e viagens encerradas
 
 **Uso no celular**
 - App instalável (PWA) que abre sem internet
@@ -133,6 +137,8 @@ Cada usuário lê e grava apenas os dados que estão dentro da própria conta (`
 | `dias` | cada dia, com os parâmetros usados e os valores calculados |
 | `meses` | fechamento mensal e checklist |
 | `abastecimentos` | odômetro, litros e se o tanque foi completado (valor pago só nos registros antigos) |
+| `manutencoes` | trocas lançadas: item, data, odômetro e valor |
+| `viagens` | viagens registradas, com os lançamentos dentro (abastecimento, pedágio e outros gastos) |
 
 Cada dia fechado guarda uma fotografia dos parâmetros (km/l, preço do litro, manutenção, custos fixos). Mudar o preço do litro depois não altera dias antigos.
 
@@ -175,8 +181,12 @@ Valores consultados em outubro de 2026. Conferir sempre no Portal do Empreendedo
 | 16 | Visão do ano e planilha CSV do ano |
 | 17 | Abastecimento com odômetro do posto e opção de tanque cheio ou parcial |
 | 18 | Abastecimento como registro na bomba (sem valor), consumo aproximado e card na aba Hoje |
+| 19 a 58 | Resultado simplificado, acessibilidade, segurança, manutenção com alerta, assistente do primeiro uso e ajustes de tela |
+| 59 a 64 | Lista de convidados (fase de teste), login com e-mail e senha, calculadora e viagem registrada, perfil moto ou carro |
+| 65 a 76 | "Para guardar e repor", base dos planos (desligada), como calculamos, termos, excluir conta, aba Veículo e ajustes de tela |
+| 77 | Backup restaura também as viagens encerradas; documentação atualizada |
 
-Próximas ideias: gráfico de consumo por semana e testes das telas. Detalhes em [PROJETO_STATUS.md](PROJETO_STATUS.md).
+Próximo passo: teste com convidados usando de verdade, anotando onde travam. Ideias futuras: gráfico de consumo por semana e testes das telas. Detalhes em [PROJETO_STATUS.md](PROJETO_STATUS.md).
 
 ## Fluxo de trabalho
 

@@ -47,6 +47,18 @@ const backupOk = () => ({
     { id: 'x1', data: '2026-10-02', odometro: 12540, litros: 3.9, valor: 23.4, cheio: true, criadoEm: { seconds: 4 } },
     { id: 'x2', data: '2026-10-01', odometro: null, litros: 2, valor: 12, cheio: false },
   ],
+  viagens: [
+    {
+      id: 'v1', data: '2026-09-20', destino: 'Praia', odometroInicial: 1000, odometroFinal: 1400,
+      aberta: false, cheioInicio: true, pessoas: 2,
+      lancamentos: [
+        { id: 'l1', tipo: 'abastecimento', odometro: 1200, litros: 10, valor: 60, cheio: true },
+        { id: 'l2', tipo: 'pedagio', valor: 12.5 },
+        { id: 'l3', tipo: 'outro', valor: 30, descricao: 'comida' },
+      ],
+    },
+    { id: 'v2', data: '2026-10-03', odometroInicial: 1500, aberta: true, lancamentos: [] },
+  ],
 });
 
 // Aplica uma alteração em uma cópia do backup e confere que ele passa a ser recusado
@@ -60,7 +72,7 @@ const recusa = (altera, mensagem) => {
 test('backup válido é aceito e resumido', () => {
   const r = validarBackup(backupOk());
   assert.equal(r.ok, true);
-  assert.deepEqual(r.resumo, { dias: 2, abertos: 1, meses: 1, abastecimentos: 2, manutencoes: 0, de: '2026-10-01', ate: '2026-10-02' });
+  assert.deepEqual(r.resumo, { dias: 2, abertos: 1, meses: 1, abastecimentos: 2, manutencoes: 0, viagens: 1, viagensAbertas: 1, de: '2026-10-01', ate: '2026-10-02' });
 });
 
 test('backup baixado antes, com o nome antigo do app, continua válido', () => {
@@ -199,4 +211,29 @@ test('backup traz as trocas de manutenção e recusa troca inválida', () => {
   recusa((x) => (x.manutencoes = [{ ...troca, odometro: -5 }]), 'odômetro negativo');
   recusa((x) => (x.manutencoes = [{ ...troca, item: '' }]), 'item vazio');
   recusa((x) => (x.manutencoes = 'x'), 'não é lista');
+});
+
+test('preparar a restauração leva as viagens encerradas e ignora a aberta', () => {
+  const p = prepararRestauracao(backupOk());
+  assert.deepEqual(p.viagens.map((v) => v.id), ['v1']);
+  assert.equal('id' in p.viagens[0].campos, false);
+  assert.equal(p.viagens[0].campos.destino, 'Praia');
+  assert.equal(p.viagens[0].campos.lancamentos.length, 3);
+  const antigo = backupOk();
+  delete antigo.viagens;
+  assert.equal(validarBackup(antigo).ok, true);
+  assert.deepEqual(prepararRestauracao(antigo).viagens, []);
+});
+
+test('viagens inválidas no backup são recusadas', () => {
+  recusa((b) => (b.viagens = 'x'), 'não é lista');
+  recusa((b) => (b.viagens[0].id = 'a/b'), 'código com barra');
+  recusa((b) => (b.viagens[0].data = '20/09/2026'), 'data fora do padrão');
+  recusa((b) => (b.viagens[0].odometroFinal = 900), 'odômetro final menor que o inicial');
+  recusa((b) => (b.viagens[0].pessoas = 0), 'zero pessoas');
+  recusa((b) => (b.viagens[0].lancamentos[0].litros = 250), 'litros acima de 200');
+  recusa((b) => (b.viagens[0].lancamentos[0].odometro = 900), 'abastecimento antes da saída');
+  recusa((b) => (b.viagens[0].lancamentos[1].valor = 0), 'pedágio sem valor');
+  recusa((b) => (b.viagens[0].lancamentos[2].descricao = ' '), 'outro gasto sem descrição');
+  recusa((b) => (b.viagens[0].lancamentos[0].tipo = 'multa'), 'tipo inexistente');
 });

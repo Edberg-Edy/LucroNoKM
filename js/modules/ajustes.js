@@ -4,7 +4,7 @@ import { carregarConfig, salvarConfig } from '../services/dados.js';
 import { listarTodosDias, listarDiasFechados, atualizarDiasEmLote, restaurarDias } from '../services/dias.js';
 import { listarAbastecimentos, restaurarAbastecimentos } from '../services/abastecimentos.js';
 import { listarManutencoes, restaurarManutencoes } from '../services/manutencoes.js';
-import { listarViagens } from '../services/viagens.js';
+import { listarViagens, restaurarViagens } from '../services/viagens.js';
 import { confirmarIdentidade, apagarLogin } from '../services/firebase.js';
 import { listarMeses, salvarMes } from '../services/meses.js';
 import { manutencaoPorKm, combustivelPorKm, fixoPorDia, parametrosDoDia, recalcularDiaFechado } from './calculos.js';
@@ -414,7 +414,7 @@ export async function telaAjustes(caixa, usuario) {
         listarMeses(usuario.uid, { completo: true }),
         listarAbastecimentos(usuario.uid, { completo: true }),
         listarManutencoes(usuario.uid, { completo: true }),
-        listarViagens(usuario.uid),
+        listarViagens(usuario.uid, { completo: true }),
       ]);
       baixarBackup(montarBackup(config, dias, new Date(), meses, abastecimentos, manutencoes, viagens));
       aviso.textContent = `Backup baixado (${dias.length} dias, ${Object.keys(meses).length} meses, ${abastecimentos.length} abastecimentos e ${manutencoes.length} trocas e ${viagens.length} viagens).`;
@@ -512,7 +512,8 @@ export async function telaAjustes(caixa, usuario) {
     botao.textContent = `Confirmar restauração (${r.dias} dias)`;
     aviso.textContent =
       `Backup válido: ${r.dias} dias` + (r.de ? ` (de ${r.de.split('-').reverse().join('/')} a ${r.ate.split('-').reverse().join('/')})` : '') +
-      `, ${r.meses} meses, ${r.abastecimentos} abastecimentos` + (r.abertos ? `, ${r.abertos} dia aberto ignorado` : '') +
+      `, ${r.meses} meses, ${r.abastecimentos} abastecimentos, ${r.manutencoes} trocas e ${r.viagens} viagens` +
+      (r.abertos ? `, ${r.abertos} dia aberto ignorado` : '') + (r.viagensAbertas ? `, ${r.viagensAbertas} viagem aberta ignorada` : '') +
       '. Toque no botão para restaurar, ou escolha outro arquivo.';
     setTimeout(() => {
       if (pendenteRestauro) {
@@ -544,6 +545,7 @@ export async function telaAjustes(caixa, usuario) {
       for (const m of preparado.meses) gravacoes.push(await salvarMes(usuario.uid, m.ym, m.campos));
       gravacoes.push(await restaurarAbastecimentos(usuario.uid, preparado.abastecimentos));
       gravacoes.push(await restaurarManutencoes(usuario.uid, preparado.manutencoes));
+      gravacoes.push(await restaurarViagens(usuario.uid, preparado.viagens));
       Object.assign(config, padroes(), preparado.config); // valores novos que o backup não tinha ficam com o padrão
       gravacoes.push(await salvarConfig(usuario.uid, config));
 
@@ -552,7 +554,7 @@ export async function telaAjustes(caixa, usuario) {
       carregarConsumo(); // os abastecimentos restaurados mudam o consumo medido
       const novo = caixa.querySelector('#statusRestaurar');
       novo.textContent =
-        `Pronto: ${preparado.dias.length} dias, ${preparado.meses.length} meses, ${preparado.abastecimentos.length} abastecimentos e ${preparado.manutencoes.length} trocas restaurados.` +
+        `Pronto: ${preparado.dias.length} dias, ${preparado.meses.length} meses, ${preparado.abastecimentos.length} abastecimentos, ${preparado.manutencoes.length} trocas e ${preparado.viagens.length} viagens restaurados.` +
         (tudo ? '' : ' Sem sinal agora: vai sincronizar quando a internet voltar.');
     } catch (e) {
       aviso.textContent = 'Não foi possível restaurar. Confira a internet e tente de novo.';
