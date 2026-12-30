@@ -189,6 +189,7 @@ Valores consultados em outubro de 2026. Conferir sempre no Portal do Empreendedo
 | 79 | Correção da versão do cache (v82) |
 | 80 | Faturamento, custo e lucro por km lado a lado |
 | 81 | Manutenção sem poluição e compartilhar o resultado do dia |
+| 82 | Botões-link centralizados |
 
 Próximo passo: uso real com o app aberto (divulgação controlada em grupos e conhecidos), anotando onde as pessoas travam. Ideias futuras: gráfico de consumo por semana e testes das telas. Detalhes em [PROJETO_STATUS.md](PROJETO_STATUS.md).
 

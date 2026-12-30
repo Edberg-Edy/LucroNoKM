@@ -137,6 +137,12 @@ h2 {
 }
 
 .botao {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  text-decoration: none;
+  box-sizing: border-box;
   width: 100%;
   min-height: 52px;
   margin-top: 16px;
