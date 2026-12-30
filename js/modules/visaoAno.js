@@ -39,6 +39,12 @@ export function htmlAno({ ano, resumo, limite, anoAtual, tipo = 'MEI' }) {
       </div>
     </section>
 
+    <section class="cartao resultado ${t.lucro > 0 ? 'verde' : 'vermelho'}">
+      <p class="resultado-titulo">Lucro líquido em ${ano}</p>
+      <strong class="resultado-valor">${dinheiro(t.lucro)}</strong>
+      <p class="hero-sub">Faturamento ${dinheiro(t.faturamento)} · Total gasto ${dinheiro(t.gastos)}</p>
+    </section>
+
     <section class="cartao">
       <h2>Resumo do ano</h2>
       ${linha('Faturamento', dinheiro(t.faturamento), 'total')}

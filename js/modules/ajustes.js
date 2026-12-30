@@ -284,7 +284,11 @@ export async function telaAjustes(caixa, usuario) {
       </section>
 
       <section class="cartao">
-        <h2>Seus dados e privacidade</h2>
+        <h2>Atualização do app</h2>
+        <p class="suave">Se saiu uma versão nova e o aparelho ainda mostra a antiga, toque aqui: o app busca a versão mais recente na hora. Seus dados não são apagados.</p>
+        <button type="button" class="botao secundario" data-acao="atualizarApp">🔄 Buscar atualização do app</button>
+        <p class="suave" id="statusAtualizar" role="status"></p>
+        <h2 style="margin-top:16px">Seus dados e privacidade</h2>
         <p class="suave">Seus dados ficam na sua conta e só você os acessa. <a href="privacidade.html" target="_blank" rel="noopener">Ler a política de privacidade</a> e os <a href="termos.html" target="_blank" rel="noopener">termos de uso</a>.</p>
         <button type="button" class="botao secundario" data-acao="pedirApagar">Apagar todos os meus dados</button>
         <div id="confirmarApagar" hidden>
@@ -342,6 +346,25 @@ export async function telaAjustes(caixa, usuario) {
     } catch (e) {
       aviso.textContent = 'Não foi possível copiar automaticamente.';
     }
+  }
+
+  // Mesmo esquema do Cofre Duplo: desregistra o service worker, limpa o cache e recarrega.
+  async function atualizarApp() {
+    const aviso = caixa.querySelector('#statusAtualizar');
+    if (aviso) aviso.textContent = 'Atualizando…';
+    try {
+      if ('serviceWorker' in navigator) {
+        const registros = await navigator.serviceWorker.getRegistrations();
+        await Promise.all(registros.map((r) => r.unregister()));
+      }
+      if (window.caches) {
+        const chaves = await caches.keys();
+        await Promise.all(chaves.map((k) => caches.delete(k)));
+      }
+    } catch (e) {
+      // sem cache ou sem permissão: recarrega mesmo assim
+    }
+    location.reload();
   }
 
   function limparDiagnostico() {
@@ -639,6 +662,7 @@ export async function telaAjustes(caixa, usuario) {
       return;
     }
     if (botao.dataset.acao === 'confirmarApagar') return apagarDados();
+    if (botao.dataset.acao === 'atualizarApp') return atualizarApp();
     if (botao.dataset.acao === 'copiarDiagnostico') return copiarDiagnostico();
     if (botao.dataset.acao === 'limparDiagnostico') return limparDiagnostico();
     if (botao.dataset.acao === 'verAssistente') {

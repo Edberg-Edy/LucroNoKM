@@ -602,7 +602,7 @@ input {
     top: 0;
     bottom: auto;
     align-items: center;
-    justify-content: flex-start;
+    justify-content: center; /* menus no centro da barra; o logo fica à esquerda */
     gap: 8px;
     padding: 10px max(32px, calc((100vw - 1296px) / 2));
     border-top: 0;
@@ -610,6 +610,8 @@ input {
   }
 
   #abas button.logo {
+    position: absolute;
+    left: max(32px, calc((100vw - 1296px) / 2));
     display: flex;
     flex: none;
     flex-direction: row;
@@ -664,6 +666,8 @@ input {
 
   .modo {
     max-width: 480px;
+    margin-left: auto;
+    margin-right: auto; /* Semana/Mês/Ano também no centro */
   }
 
   /* Barras não ficam gigantes quando a coluna é larga */
@@ -899,3 +903,6 @@ a.botao { display: block; text-align: center; text-decoration: none; box-sizing:
 .chip.edita { display: inline-flex; align-items: center; gap: 4px; padding-right: 4px; cursor: default; }
 .chip.edita .x { width: 32px; min-height: 32px; }
 .chips + .ghost, .linha-acao + .erro + .ghost { margin-top: 0; }
+
+/* Etapa 78: número principal do período (leitura rápida de quem está na rua) */
+.resultado .hero-sub { margin: 2px 0 0; font-size: 16px; font-weight: 700; opacity: .85; }

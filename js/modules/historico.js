@@ -279,6 +279,11 @@ export async function telaHistorico(caixa, usuario, opcoes = {}) {
       ${seletor}
       <div class="painel tres">
       <div class="col a">
+      <section class="cartao resultado ${t.lucro > 0 ? 'verde' : 'vermelho'}">
+        <p class="resultado-titulo">Lucro líquido da semana</p>
+        <strong class="resultado-valor">${dinheiro(t.lucro)}</strong>
+        <p class="hero-sub">Faturamento ${dinheiro(t.faturamento)} · Para guardar ${dinheiro(t.gastos)}</p>
+      </section>
       <section class="cartao">
         <div class="nav-semana">
           <button type="button" class="ghost" data-semana="anterior">‹ Anterior</button>
