@@ -1,7 +1,7 @@
 // Testes do cartão de resultado do dia (só confere o HTML montado). Para rodar: npm test
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { htmlResultado, textoCompartilhar } from './resultado.js';
+import { htmlResultado, textoCompartilhar, dadosCompartilhar } from './resultado.js';
 
 const dia = {
   data: '2026-11-03',
@@ -48,5 +48,9 @@ test('texto de compartilhar traz lucro, faturamento por km e o link do app', () 
   assert.match(texto, /Faturamento: R\$ 211,19 · R\$ 1,76\/km/);
   assert.match(texto, /120 km rodados · 10 corridas/);
   assert.match(texto, /LucroNoKM\/sobre\.html/);
-  assert.match(htmlResultado(dia), /data-compartilhar=/);
+  assert.match(htmlResultado(dia), /data-compartilhar-imagem=/);
+  const dados = dadosCompartilhar(dia);
+  assert.equal(dados.lucro, 'R$ 162,67');
+  assert.equal(dados.faturamentoKm, 'R$ 1,76');
+  assert.equal(dados.lucroKm, 'R$ 1,36');
 });

@@ -85,6 +85,7 @@ Atualizado a cada etapa fechada. Contexto completo em [README.md](README.md) e [
 | 80 | Conta do km completa no dia, semana, mês e ano: faturamento por km (bruto) e custo por km ao lado do lucro por km, agora rotulado líquido, para não confundir quanto se roda com quanto sobra. Cache v83. |
 | 81 | Manutenção limpa (item sem troca lançada não aparece, texto direto em uma linha) e botão Compartilhar meu dia no resultado, com texto pronto e link do app. Cache v84. |
 | 82 | Correção: texto dos botões-link (Entrar grátis, Começar agora) centralizado na vertical e na horizontal. Cache v85. |
+| 83 | Compartilhar o dia como imagem: cartão desenhado em canvas com lucro em destaque, conta do km e link do app, compartilhado como arquivo com o texto junto. Cache v86. |
 | 28 | Acessibilidade (axe no teste de navegador, zero problemas em todas as telas, foco ao trocar de aba), boas-vindas no primeiro acesso, política de privacidade e "Apagar todos os meus dados" | ✅ v0.28 |
 | 27 | Histórico carrega por ano (escala para anos de uso); regras do Firestore validam tipos e só liberam as 4 coleções do app, com teste no emulador (CI) | ✅ v0.27 |
 | 26 | Robustez: teste de navegador (Playwright com Firebase de mentira), lint, guarda da versão do cache, diagnóstico de erros em Ajustes e lembrete de backup a cada 30 dias | ✅ v0.26 |
@@ -93,7 +94,7 @@ Atualizado a cada etapa fechada. Contexto completo em [README.md](README.md) e [
 | 22 | Cartão "Meta da semana" no histórico (meta diária × dias de trabalho tirados dos Ajustes, com % e ritmo) | ✅ v0.22 |
 | — | Logo ao lado do nome na barra superior (computador) e README reescrito | ✅ |
 
-Estado atual: **252 testes** passando (`npm test`) + testes de navegador (`npm run e2e`) + regras do Firestore (`npm run regras`) + lint (`npm run lint`), service worker `lucronokm-v85`.
+Estado atual: **252 testes** passando (`npm test`) + testes de navegador (`npm run e2e`) + regras do Firestore (`npm run regras`) + lint (`npm run lint`), service worker `lucronokm-v86`.
 
 ## Decisões recentes
 

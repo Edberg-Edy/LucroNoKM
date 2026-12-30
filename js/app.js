@@ -141,22 +141,91 @@ function desenhar() {
     .join('');
 }
 
-// Compartilhar o resultado do dia: folha do aparelho quando existe, senão copia o texto.
+// Compartilhar o resultado do dia como imagem bonita (cartão desenhado em canvas),
+// com o texto e o link junto. Sem suporte a compartilhar arquivo, baixa a imagem.
+function desenharCartaoDia(d) {
+  const cores = {
+    verde: { fundo: '#0d2b1a', destaque: '#3ddc84' },
+    amarelo: { fundo: '#2b240d', destaque: '#ffd23d' },
+    vermelho: { fundo: '#2b0d0d', destaque: '#ff6b6b' },
+  }[d.status] || { fundo: '#0d2b1a', destaque: '#3ddc84' };
+  const telaCanvas = document.createElement('canvas');
+  telaCanvas.width = 1080;
+  telaCanvas.height = 1350;
+  const x = telaCanvas.getContext('2d');
+  const fonte = (peso, tamanho) => `${peso} ${tamanho}px system-ui, sans-serif`;
+  const arredondado = (a, b, largura, altura, raio, cor) => {
+    x.fillStyle = cor;
+    x.beginPath();
+    x.roundRect(a, b, largura, altura, raio);
+    x.fill();
+  };
+  arredondado(0, 0, 1080, 1350, 0, '#0f1b2d');
+  arredondado(60, 60, 960, 700, 48, cores.fundo);
+  x.textAlign = 'center';
+  x.fillStyle = cores.destaque;
+  x.font = fonte(700, 44);
+  x.fillText(`${d.data} · ${d.titulo}`, 540, 170, 900);
+  x.font = fonte(900, 150);
+  x.fillText(d.lucro, 540, 360, 920);
+  x.font = fonte(600, 46);
+  x.fillText(`lucro líquido · meta ${d.meta}`, 540, 450);
+  x.fillStyle = '#ffffff';
+  x.font = fonte(700, 52);
+  x.fillText(`Faturamento ${d.faturamento} · ${d.faturamentoKm}/km`, 540, 580, 900);
+  x.font = fonte(600, 46);
+  x.fillStyle = '#b8c4d4';
+  x.fillText(`${d.km} km rodados${d.corridas ? ` · ${d.corridas} corridas` : ''} · custo ${d.custoKm}/km`, 540, 660, 900);
+  arredondado(60, 800, 960, 300, 48, '#18273d');
+  const itens = [['Km rodados', d.km], ['Faturamento por km', d.faturamentoKm], ['Custo por km', d.custoKm], ['Lucro por km (líquido)', d.lucroKm]];
+  itens.forEach(([rotulo, valor], i) => {
+    const cx = i % 2 === 0 ? 300 : 780;
+    const cy = i < 2 ? 900 : 1030;
+    x.fillStyle = '#9aa9bb';
+    x.font = fonte(600, 38);
+    x.fillText(rotulo, cx, cy, 440);
+    x.fillStyle = '#ffffff';
+    x.font = fonte(900, 64);
+    x.fillText(valor, cx, cy + 72, 440);
+  });
+  x.fillStyle = '#ffffff';
+  x.font = fonte(900, 58);
+  x.fillText('🏍️ LucroNoKM', 540, 1200);
+  x.fillStyle = '#6ea0ff';
+  x.font = fonte(600, 38);
+  x.fillText('Descubra quanto você lucra de verdade:', 540, 1260);
+  x.font = fonte(700, 36);
+  x.fillText('edberg-edy.github.io/LucroNoKM', 540, 1315);
+  return telaCanvas;
+}
+
 document.addEventListener('click', async (evento) => {
-  const botao = evento.target.closest('[data-compartilhar]');
+  const botao = evento.target.closest('[data-compartilhar-imagem]');
   if (!botao) return;
-  const texto = botao.dataset.compartilhar;
+  const original = botao.textContent;
+  botao.textContent = 'Gerando imagem…';
   try {
-    if (navigator.share) await navigator.share({ text: texto });
-    else {
-      await navigator.clipboard.writeText(texto);
-      const original = botao.textContent;
-      botao.textContent = '✅ Copiado! Cole onde quiser';
-      setTimeout(() => { botao.textContent = original; }, 2500);
+    const dados = JSON.parse(botao.dataset.compartilharImagem);
+    const blob = await new Promise((ok) => desenharCartaoDia(dados).toBlob(ok, 'image/png'));
+    const arquivo = new File([blob], 'meu-dia-lucronokm.png', { type: 'image/png' });
+    if (navigator.canShare && navigator.canShare({ files: [arquivo] })) {
+      await navigator.share({ files: [arquivo], text: dados.texto });
+    } else {
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = 'meu-dia-lucronokm.png';
+      link.click();
+      URL.revokeObjectURL(url);
+      try { await navigator.clipboard.writeText(dados.texto); } catch (e) { /* sem área de transferência */ }
+      botao.textContent = '✅ Imagem baixada e texto copiado';
+      setTimeout(() => { botao.textContent = original; }, 3000);
+      return;
     }
   } catch (e) {
     // pessoa fechou a folha de compartilhar: nada a fazer
   }
+  botao.textContent = original;
 });
 
 menu.addEventListener('click', (evento) => {

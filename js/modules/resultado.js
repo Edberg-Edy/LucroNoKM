@@ -19,6 +19,25 @@ export function textoCompartilhar(dia) {
   ].join('\n');
 }
 
+// Dados do cartão-imagem de compartilhamento (o desenho fica no app.js, com canvas).
+export function dadosCompartilhar(dia) {
+  const c = dia.calculados;
+  return {
+    data: dataBR(dia.data),
+    status: c.status,
+    titulo: { verde: 'Dia lucrativo: acima da meta', amarelo: 'Lucrou, mas abaixo da meta', vermelho: 'Dia no prejuízo' }[c.status],
+    lucro: dinheiro(c.lucro),
+    meta: dinheiro(dia.snapshot.meta),
+    km: textoKm(c.km),
+    faturamento: dinheiro(c.faturamento),
+    faturamentoKm: c.km > 0 ? dinheiro(c.faturamento / c.km) : '—',
+    custoKm: c.km > 0 ? dinheiro(c.gastos / c.km) : '—',
+    lucroKm: c.km > 0 ? dinheiro(c.lucro / c.km) : '—',
+    corridas: c.corridas || null,
+    texto: textoCompartilhar(dia),
+  };
+}
+
 // "dia" é um dia já fechado: precisa ter data, horas, plataformas, snapshot e calculados.
 export function htmlResultado(dia) {
   const c = dia.calculados;
@@ -59,7 +78,7 @@ export function htmlResultado(dia) {
       <p class="resultado-titulo">${dataBR(dia.data)} · ${titulo}</p>
       <strong class="resultado-valor">${dinheiro(c.lucro)}</strong>
       <span>lucro líquido · meta ${dinheiro(dia.snapshot.meta)}</span>
-      <button type="button" class="botao compartilhar" data-compartilhar="${esc(textoCompartilhar(dia))}">📲 Compartilhar meu dia</button>
+      <button type="button" class="botao compartilhar" data-compartilhar-imagem="${esc(JSON.stringify(dadosCompartilhar(dia)))}">📲 Compartilhar meu dia</button>
     </section>
 
     <section class="cartao indicadores">
