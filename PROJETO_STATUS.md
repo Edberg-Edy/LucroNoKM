@@ -81,6 +81,7 @@ Atualizado a cada etapa fechada. Contexto completo em [README.md](README.md) e [
 | 76 | Ajustes de tela: "Abrir o dia" centralizado; categorias de despesa editadas no próprio cartão (Hoje); mês mostra só "Em {mês} você lucrou" + valor; cartão da viagem em andamento reorganizado (km, gasto, por pessoa, consumo). |
 | 77 | Backup restaura as viagens encerradas (validação dos lançamentos, viagem aberta ignorada com aviso, backup exige a lista completa de viagens do servidor); README e status atualizados até a etapa 77. |
 | 78 | App aberto ao público: fim da exigência de convite (regras e tela), e-mail confirmado continua obrigatório, página pública sobre.html, termos/privacidade atualizados com plano pago futuro anunciado. A lista de convidados vira só o registro de plano. Cara nova para leitura rápida na rua: menus centrados no computador, lucro líquido da semana e do ano em cartão de destaque no topo e botão Buscar atualização do app nos Ajustes (mesmo esquema do Cofre Duplo). |
+| 79 | Correção: versão do cache v82 para a cara nova da etapa 78 chegar aos aparelhos que já tinham a v81. |
 | 28 | Acessibilidade (axe no teste de navegador, zero problemas em todas as telas, foco ao trocar de aba), boas-vindas no primeiro acesso, política de privacidade e "Apagar todos os meus dados" | ✅ v0.28 |
 | 27 | Histórico carrega por ano (escala para anos de uso); regras do Firestore validam tipos e só liberam as 4 coleções do app, com teste no emulador (CI) | ✅ v0.27 |
 | 26 | Robustez: teste de navegador (Playwright com Firebase de mentira), lint, guarda da versão do cache, diagnóstico de erros em Ajustes e lembrete de backup a cada 30 dias | ✅ v0.26 |
@@ -89,7 +90,7 @@ Atualizado a cada etapa fechada. Contexto completo em [README.md](README.md) e [
 | 22 | Cartão "Meta da semana" no histórico (meta diária × dias de trabalho tirados dos Ajustes, com % e ritmo) | ✅ v0.22 |
 | — | Logo ao lado do nome na barra superior (computador) e README reescrito | ✅ |
 
-Estado atual: **252 testes** passando (`npm test`) + testes de navegador (`npm run e2e`) + regras do Firestore (`npm run regras`) + lint (`npm run lint`), service worker `lucronokm-v81`.
+Estado atual: **252 testes** passando (`npm test`) + testes de navegador (`npm run e2e`) + regras do Firestore (`npm run regras`) + lint (`npm run lint`), service worker `lucronokm-v82`.
 
 ## Decisões recentes
 
